@@ -1,0 +1,794 @@
+TY  - CP
+TI  - DeRes: Decoupling Residual Stability and Adaptivity for Scalable CTR Prediction
+AU  - Wenzhuo Cheng
+AU  - Shipeng Nie
+AU  - Qi Guo
+AU  - Xuefeng Sun
+AU  - Jian Lou
+AU  - Zheng Zheng
+PY  - 2026
+UR  - https://www.semanticscholar.org/paper/1a7ab47953ce345fcbd25d1c874d7641ab0fbf44
+AB  - Transformer-based CTR models face a growing bottleneck at the residual connection: under Pre-Norm, early user-interest signals are diluted layer by layer; the identity skip cannot forget stale interests; and each layer sees only its immediate predecessor, losing long-range cross-layer dependencies. Recent attention-based residual variants (AttnRes) address parts of this in language models, but drop the protective identity skip and have not been tried in recommendation. Drawing on Dual Path Networks (DPN) and the HORNN view of residuals, we present DeRes, which routes each layer through two parallel paths -- an Identity residual path that preserves first-order feature reuse and gradient flow, and a Block Attention Residual path that attends over compressed outputs of all earlier blocks for high-order recall. A vector-wise gate decides, per hidden dimension, the weight given to each path. We further propose Pointwise AttnRes, replacing the Softmax in the cross-layer attention with SiLU so that multiple past blocks can be activated simultaneously and irrelevant ones receive negative (forgetting) weights -- better aligned with CTR's parallel multi-interest patterns. On a large-scale industrial dataset (331M interactions from a major social-media platform), Criteo (45M), and Avazu (40M), DeRes outperforms twelve baselines including OneTrans, TokenMixer-Large, UniMixer, mHC, and AttnRes, achieving up to +0.32% AUC at under 5% extra FLOPs. Beyond a single operating point, DeRes fits a markedly steeper compute-AUC scaling law (gamma=0.118 vs. 0.071 for OneTrans, a 1.66x gap), so an 8-layer DeRes matches a 16-layer OneTrans -- about 2x compute saving at equivalent AUC. Ablations confirm that the dual-path design outperforms either single path, Identity beats learnable residuals, and SiLU beats Softmax.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:5
+KW  - unified architecture
+N1  - Title or abstract explicitly signals a unified architecture spanning feature interaction and sequential/user-behavior modeling.
+ER  -
+
+TY  - CP
+TI  - HyFormer: Revisiting the Roles of Sequence Modeling and Feature Interaction in CTR Prediction
+AU  - Yunwen Huang
+AU  - Shiyong Hong
+AU  - Xijun Xiao
+AU  - Jinqiu Jin
+AU  - Xuanyuan Luo
+AU  - Zhe Wang
+AU  - Zheng Chai
+AU  - Shikang Wu
+AU  - Yuchao Zheng
+AU  - Jingjian Lin
+PY  - 2026
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2601.12681
+UR  - https://www.semanticscholar.org/paper/78ce8ef1b42eb62feb376c44e09831ea797118fe
+AB  - Industrial large-scale recommendation models (LRMs) face the challenge of jointly modeling long-range user behavior sequences and heterogeneous non-sequential features under strict efficiency constraints. However, most existing architectures employ a decoupled pipeline: long sequences are first compressed with a query-token based sequence compressor like LONGER, followed by fusion with dense features through token-mixing modules like RankMixer, which thereby limits both the representation capacity and the interaction flexibility. This paper presents HyFormer, a unified hybrid transformer architecture that tightly integrates long-sequence modeling and feature interaction into a single backbone. From the perspective of sequence modeling, we revisit and redesign query tokens in LRMs, and frame the LRM modeling task as an alternating optimization process that integrates two core components: Query Decoding which expands non-sequential features into Global Tokens and performs long sequence decoding over layer-wise key-value representations of long behavioral sequences; and Query Boosting which enhances cross-query and cross-sequence heterogeneous interactions via efficient token mixing. The two complementary mechanisms are performed iteratively to refine semantic representations across layers. Extensive experiments on billion-scale industrial datasets demonstrate that HyFormer consistently outperforms strong LONGER and RankMixer baselines under comparable parameter and FLOPs budgets, while exhibiting superior scaling behavior with increasing parameters and FLOPs. Large-scale online A/B tests in high-traffic production systems further validate its effectiveness, showing significant gains over deployed state-of-the-art models. These results highlight the practicality and scalability of HyFormer as a unified modeling framework for industrial LRMs.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:5
+KW  - unified architecture
+N1  - Seed paper: directly frames CTR prediction as sequence modeling plus feature interaction.
+ER  -
+
+TY  - CP
+TI  - MDL: A Unified Multi-Distribution Learner in Large-scale Industrial Recommendation through Tokenization
+AU  - Shanlei Mu
+AU  - Yuchen Jiang
+AU  - Shikang Wu
+AU  - Shiyong Hong
+AU  - Tianmu Sha
+AU  - Junjie Zhang
+AU  - Jie Zhu
+AU  - Zhe Chen
+AU  - Zhe Wang
+AU  - Jingjian Lin
+PY  - 2026
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2602.07520
+UR  - https://www.semanticscholar.org/paper/af6ad532a98b968c7a457fbd9b1848ef004b664b
+AB  - Industrial recommender systems increasingly adopt multi-scenario learning (MSL) and multi-task learning (MTL) to handle diverse user interactions and contexts, but existing approaches suffer from two critical drawbacks: (1) underutilization of large-scale model parameters due to limited interaction with complex feature modules, and (2) difficulty in jointly modeling scenario and task information in a unified framework. To address these challenges, we propose a unified \textbf{M}ulti-\textbf{D}istribution \textbf{L}earning (MDL) framework, inspired by the"prompting"paradigm in large language models (LLMs). MDL treats scenario and task information as specialized tokens rather than auxiliary inputs or gating signals. Specifically, we introduce a unified information tokenization module that transforms features, scenarios, and tasks into a unified tokenized format. To facilitate deep interaction, we design three synergistic mechanisms: (1) feature token self-attention for rich feature interactions, (2) domain-feature attention for scenario/task-adaptive feature activation, and (3) domain-fused aggregation for joint distribution prediction. By stacking these interactions, MDL enables scenario and task information to"prompt"and activate the model's vast parameter space in a bottom-up, layer-wise manner. Extensive experiments on real-world industrial datasets demonstrate that MDL significantly outperforms state-of-the-art MSL and MTL baselines. Online A/B testing on Douyin Search platform over one month yields +0.0626\% improvement in LT30 and -0.3267\% reduction in change query rate. MDL has been fully deployed in production, serving hundreds of millions of users daily.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:5
+KW  - unified architecture
+N1  - Title or abstract explicitly signals a unified architecture spanning feature interaction and sequential/user-behavior modeling.
+ER  -
+
+TY  - CP
+TI  - MixFormer: Co-Scaling Up Dense and Sequence in Industrial Recommenders
+AU  - Xu Huang
+AU  - Hao Zhang
+AU  - Zhifang Fan
+AU  - Yunwen Huang
+AU  - Zhuoxing Wei
+AU  - Zheng Chai
+AU  - Jinan Ni
+AU  - Yuchao Zheng
+AU  - Qiwei Chen
+PY  - 2026
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2602.14110
+UR  - https://www.semanticscholar.org/paper/e5f520602ba5f3f156cb9a29eb7a5afe2cc1ff68
+AB  - As industrial recommender systems enter a scaling-driven regime, Transformer architectures have become increasingly attractive for scaling models towards larger capacity and longer sequence. However, existing Transformer-based recommendation models remain structurally fragmented, where sequence modeling and feature interaction are implemented as separate modules with independent parameterization. Such designs introduce a fundamental co-scaling challenge, as model capacity must be suboptimally allocated between dense feature interaction and sequence modeling under a limited computational budget. In this work, we propose MixFormer, a unified Transformer-style architecture tailored for recommender systems, which jointly models sequential behaviors and feature interactions within a single backbone. Through a unified parameterization, MixFormer enables effective co-scaling across both dense capacity and sequence length, mitigating the trade-off observed in decoupled designs. Moreover, the integrated architecture facilitates deep interaction between sequential and non-sequential representations, allowing high-order feature semantics to directly inform sequence aggregation and enhancing overall expressiveness. To ensure industrial practicality, we further introduce a user-item decoupling strategy for efficiency optimizations that significantly reduce redundant computation and inference latency. Extensive experiments on large-scale industrial datasets demonstrate that MixFormer consistently exhibits superior accuracy and efficiency. Furthermore, large-scale online A/B tests on two production recommender systems, Douyin and Douyin Lite, show consistent improvements in user engagement metrics, including active days and in-app usage duration.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:5
+KW  - unified architecture
+N1  - Title or abstract explicitly signals a unified architecture spanning feature interaction and sequential/user-behavior modeling.
+ER  -
+
+TY  - CP
+TI  - OneTrans: Unified Feature Interaction and Sequence Modeling with One Transformer in Industrial Recommender
+AU  - Zhaoqi Zhang
+AU  - Haolei Pei
+AU  - Jun Guo
+AU  - Tianyu Wang
+AU  - Yufei Feng
+AU  - Hui Sun
+AU  - Shaowei Liu
+AU  - Aixin Sun
+PY  - 2025
+T2  - The Web Conference
+DO  - 10.1145/3774904.3792838
+UR  - https://www.semanticscholar.org/paper/cb97e4dc6d68285b02c656a9a9a305c21af282e6
+AB  - In recommendation systems, scaling up feature-interaction modules (e.g., Wukong, RankMixer) or user-behavior sequence modules (e.g., LONGER) has achieved notable success. However, these efforts typically proceed on separate tracks, which not only hinders bidirectional information exchange but also prevents unified optimization and scaling. In this paper, we propose Model, a unified Transformer backbone that simultaneously performs user-behavior sequence modeling and feature interaction. Model employs a unified tokenizer to convert both sequential and non-sequential attributes into a single token sequence. The stacked Model blocks share parameters across similar sequential tokens while assigning token-specific parameters to non-sequential tokens. Through causal attention and cross-request KV caching, Model enables precomputation and caching of intermediate representations, significantly reducing computational costs during both training and inference. Experimental results on industrial-scale datasets demonstrate that Model scales efficiently with increasing parameters, consistently outperforms strong baselines, and yields a 5.68% lift in per-user GMV in online A/B tests.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:5
+KW  - unified architecture
+N1  - Title or abstract explicitly signals a unified architecture spanning feature interaction and sequential/user-behavior modeling.
+ER  -
+
+TY  - CP
+TI  - Query-Mixed Interest Extraction and Heterogeneous Interaction: A Scalable CTR Model for Industrial Recommender Systems
+AU  - Fangye Wang
+AU  - Guowei Yang
+AU  - Xiaojiang Zhou
+AU  - Song Yang
+AU  - Pengjie Wang
+PY  - 2026
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2602.09387
+UR  - https://www.semanticscholar.org/paper/d581d84494a9422b834a23ed758544539bdcdc2d
+AB  - Learning effective feature interactions is central to modern recommender systems, yet remains challenging in industrial settings due to sparse multi-field inputs and ultra-long user behavior sequences. While recent scaling efforts have improved model capacity, they often fail to construct both context-aware and context-independent user intent from the long-term and real-time behavior sequence. Meanwhile, recent work also suffers from inefficient and homogeneous interaction mechanisms, leading to suboptimal prediction performance. To address these limitations, we propose HeMix, a scalable ranking model that unifies adaptive sequence tokenization and heterogeneous interaction structure. Specifically, HeMix introduces a Query-Mixed Interest Extraction module that jointly models context-aware and context-independent user interests via dynamic and fixed queries over global and real-time behavior sequences. For interaction, we replace self-attention with the HeteroMixer block, enabling efficient, multi-granularity cross-feature interactions that adopt the multi-head token fusion, heterogeneous interaction and group-aligned reconstruction pipelines. HeMix demonstrates favorable scaling behavior, driven by the HeteroMixer block, where increasing model scale via parameter expansion leads to steady improvements in recommendation accuracy. Experiments on industrial-scale datasets show that HeMix scales effectively and consistently outperforms strong baselines. Most importantly, HeMix has been deployed on the AMAP platform, delivering significant online gains over DLRM: +3.61\% GMV, +2.78\% PV\_CTR, and +2.12\% UV\_CVR.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:5
+KW  - unified architecture
+N1  - Title or abstract explicitly signals a unified architecture spanning feature interaction and sequential/user-behavior modeling.
+ER  -
+
+TY  - CP
+TI  - Sample Is Feature: Beyond Item-Level, Toward Sample-Level Tokens for Unified Large Recommender Models
+AU  - Shuli Wang
+AU  - Junwei Yin
+AU  - Changhao Li
+AU  - Senjie Kou
+AU  - Chi Wang
+AU  - Yinqiu Huang
+AU  - Yinhua Zhu
+AU  - Haitao Wang
+AU  - Xingxing Wang
+PY  - 2026
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2604.15650
+UR  - https://www.semanticscholar.org/paper/543ac591524d4a4470e75fde46ad2547904aa625
+AB  - Scaling industrial recommender models has followed two parallel paradigms: \textbf{sample information scaling} -- enriching the information content of each training sample through deeper and longer behavior sequences -- and \textbf{model capacity scaling} -- unifying sequence modeling and feature interaction within a single Transformer backbone. However, these two paradigms still face two structural limitations. Firstly, sample information scaling methods encode only a subset of each historical interaction into the sequence token, leaving the majority of the original sample context unexploited and precluding the modeling of sample-level, time-varying features. Secondly, model capacity scaling methods are inherently constrained by the structural heterogeneity between sequential and non-sequential features, preventing the model from fully realizing its representational capacity. To address these issues, we propose \textbf{SIF} (\emph{Sample Is Feature}), which encodes each historical Raw Sample directly into the sequence token -- maximally preserving sample information while simultaneously resolving the heterogeneity between sequential and non-sequential features. SIF consists of two key components. The \textbf{Sample Tokenizer} quantizes each historical Raw Sample into a Token Sample via hierarchical group-adaptive quantization (HGAQ), enabling full sample-level context to be incorporated into the sequence efficiently. The \textbf{SIF-Mixer} then performs deep feature interaction over the homogeneous sample representations via token-level and sample-level mixing, fully unleashing the model's representational capacity. Extensive experiments on a large-scale industrial dataset validate SIF's effectiveness, and we have successfully deployed SIF on an industrial food delivery platform.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:5
+KW  - unified architecture
+N1  - Title or abstract explicitly signals a unified architecture spanning feature interaction and sequential/user-behavior modeling.
+ER  -
+
+TY  - CP
+TI  - TokenFormer: Unify the Multi-Field and Sequential Recommendation Worlds
+AU  - Yifeng Zhou
+AU  - Yuehong Hu
+AU  - Zhixiang Feng
+AU  - Junwei Pan
+AU  - Kai-Chiang Wu
+AU  - Han Li
+AU  - Shangyu Zhang
+AU  - Shudong Huang
+AU  - Zhangbin Zhu
+AU  - Chengguo Yin
+AU  - Haijie Gu
+AU  - Jie Jiang
+PY  - 2026
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2604.13737
+UR  - https://www.semanticscholar.org/paper/aa5fabbc5664f935dd5abfdcc1a31ee52a68f732
+AB  - Recommender systems have historically developed along two largely independent paradigms: feature interaction models for modeling correlations among multi-field categorical features, and sequential models for capturing user behavior dynamics from historical interaction sequences. Although recent trends attempt to bridge these paradigms within shared backbones, we empirically reveal that naive unifying these two branches may lead to a failure mode of Sequential Collapse Propagation (SCP). That is, the interaction with those dimensionally ill non-sequence fields leads to the dimensional collapse of the sequence features. To overcome this challenge, we propose TokenFormer, a unified recommendation architecture with the following innovations. First, we introduce a Bottom-Full-Top-Sliding (BFTS) attention scheme, which applies full self-attention in the lower layers and shrinking-window sliding attention in the upper layers. Second, we introduce a Non-Linear Interaction Representation (NLIR) that applies one-sided non-linear multiplicative transformations to the hidden states. Extensive experiments on public benchmarks and Tencent's advertising platform demonstrate state-of-the-art performance, while detailed analysis confirm that TokenFormer significantly improves dimensional robustness and representation discriminability under unified modeling.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:5
+KW  - unified architecture
+N1  - Title or abstract explicitly signals a unified architecture spanning feature interaction and sequential/user-behavior modeling.
+ER  -
+
+TY  - CP
+TI  - Bridging Sequential and Contextual Features with a Dual-View of Fine-grained Core-Behaviors and Global Interest-Distribution
+AU  - Yi Xu
+AU  - Chaofan Fan
+AU  - Moyu Zhang
+AU  - Jinxin Hu
+AU  - Jiahao Wang
+AU  - Hao Zhang
+AU  - Shizhun Wang
+AU  - Yu Zhang
+AU  - Xiaoyi Zeng
+PY  - 2026
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2603.12578
+UR  - https://www.semanticscholar.org/paper/d566c5a4f65e8f394da126b0187a1d337e3b7773
+AB  - Click-through rate (CTR) prediction tasks typically estimate the probability of a user clicking on a candidate item by modeling both user behavior sequence features and the item's contextual features, where the user behavior sequence is particularly critical as it dynamically reflects real-time shifts in user interest. Traditional CTR models often aggregate this dynamic sequence into a single vector before interacting it with contextual features. This approach, however, not only leads to behavior information loss during aggregation but also severely limits the model's capacity to capture interactions between contextual features and specific user behaviors, ultimately impairing its ability to capture fine-grained behavioral details and hindering models'prediction accuracy. Conversely, a naive approach of directly interacting with each user action with contextual features is computationally expensive and introduces significant noise from behaviors irrelevant to the candidate item. This noise tends to overwhelm the valuable signals arising from interactions involving more behaviors relevant to the candidate item. Therefore, to resolve the above issue, we propose a Core-Behaviors and Distributional-Compensation Dual-View Interaction Network (CDNet), which bridges the gap between sequential and contextual feature interactions from two complementary angles: a fine-grained interaction involving the most relevant behaviors and contextual features, and a coarse-grained interaction that models the user's overall interest distribution against the contextual features. By simultaneously capturing important behavioral details without forgoing the holistic user interest, CDNet effectively models the interplay between sequential and contextual features without imposing a significant computational burden. Ultimately, extensive experiments validate the effectiveness of CDNet.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:4
+KW  - feature-sequence fusion
+N1  - Metadata contains both feature-interaction and sequence-modeling signals in a ranking/recommendation context.
+ER  -
+
+TY  - CP
+TI  - DeepFM: A Factorization-Machine based Neural Network for CTR Prediction
+AU  - Huifeng Guo
+AU  - Ruiming Tang
+AU  - Yunming Ye
+AU  - Zhenguo Li
+AU  - Xiuqiang He
+PY  - 2017
+T2  - International Joint Conference on Artificial Intelligence
+DO  - 10.24963/ijcai.2017/239
+UR  - https://www.semanticscholar.org/paper/1d122a074c936fcfd95faf44608e377a9d1799c8
+AB  - Learning sophisticated feature interactions behind user behaviors is critical in maximizing CTR for recommender systems. Despite great progress, existing methods seem to have a strong bias towards low- or high-order interactions, or require expertise feature engineering. In this paper, we show that it is possible to derive an end-to-end learning model that emphasizes both low- and high-order feature interactions. The proposed model, DeepFM, combines the power of factorization machines for recommendation and deep learning for feature learning in a new neural network architecture. Compared to the latest Wide & Deep model from Google, DeepFM has a shared input to its "wide" and "deep" parts, with no need of feature engineering besides raw features. Comprehensive experiments are conducted to demonstrate the effectiveness and efficiency of DeepFM over the existing models for CTR prediction, on both benchmark data and commercial data.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:4
+KW  - feature-sequence fusion
+N1  - Metadata contains both feature-interaction and sequence-modeling signals in a ranking/recommendation context.
+ER  -
+
+TY  - CP
+TI  - RankUp: Towards High-rank Representations for Large Scale Advertising Recommender Systems
+AU  - Jin Chen
+AU  - Shangyu Zhang
+AU  - Bing Hu
+AU  - Chao Zhou
+AU  - Junwei Pan
+AU  - Gengsheng Xue
+AU  - Wentao Ning
+AU  - Gengyu Weng
+AU  - Wang Zheng
+AU  - Shaohua Liu
+AU  - Zeen Xu
+AU  - Chengyuan Mai
+AU  - Shijie Quan
+AU  - Tingyu Jiang
+AU  - Li-Fang Wang
+AU  - Shudong Huang
+AU  - Chengguo Yin
+AU  - Haijie Gu
+AU  - Jie Jiang
+PY  - 2026
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2604.17878
+UR  - https://www.semanticscholar.org/paper/24261fd493ec289a59602e5b934b874f2e57719e
+AB  - The scaling laws for recommender systems have been increasingly validated, where MetaFormer-based architectures consistently benefit from increased model depth, hidden dimensionality, and user behavior sequence length. However, whether representation capacity scales proportionally with parameter growth remains unexplored. Prior studies on RankMixer reveal that the effective rank of token representations exhibits a damped oscillatory trajectory across layers, failing to increase consistently with depth and even degrading in deeper layers. Motivated by this observation, we propose RankUp, an architecture designed to mitigate representation collapse and enhance expressive capacity through randomized permutation splitting over sparse features, a multi-embedding paradigm, global token integration and crossed pretrained embedding tokens. RankUp has been fully deployed in large-scale production across Weixin Video Accounts, Official Accounts and Moments, yielding GMV improvements of 3.41%, 4.81% and 2.12%, respectively.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:4
+KW  - feature-sequence fusion
+N1  - Metadata contains both feature-interaction and sequence-modeling signals in a ranking/recommendation context.
+ER  -
+
+TY  - CP
+TI  - Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations
+AU  - Jiaqi Zhai
+AU  - Lucy Liao
+AU  - Xing Liu
+AU  - Yueming Wang
+AU  - Rui Li
+AU  - Xuan Cao
+AU  - Leon Gao
+AU  - Zhaojie Gong
+AU  - Fangda Gu
+AU  - Michael He
+AU  - Yin-Hua Lu
+AU  - Yu Shi
+PY  - 2024
+T2  - International Conference on Machine Learning
+DO  - 10.48550/arXiv.2402.17152
+UR  - https://www.semanticscholar.org/paper/a1a05b4c7e8adfe15345885da40c73c12f189e39
+AB  - Large-scale recommendation systems are characterized by their reliance on high cardinality, heterogeneous features and the need to handle tens of billions of user actions on a daily basis. Despite being trained on huge volume of data with thousands of features, most Deep Learning Recommendation Models (DLRMs) in industry fail to scale with compute. Inspired by success achieved by Transformers in language and vision domains, we revisit fundamental design choices in recommendation systems. We reformulate recommendation problems as sequential transduction tasks within a generative modeling framework ("Generative Recommenders"), and propose a new architecture, HSTU, designed for high cardinality, non-stationary streaming recommendation data. HSTU outperforms baselines over synthetic and public datasets by up to 65.8% in NDCG, and is 5.3x to 15.2x faster than FlashAttention2-based Transformers on 8192 length sequences. HSTU-based Generative Recommenders, with 1.5 trillion parameters, improve metrics in online A/B tests by 12.4% and have been deployed on multiple surfaces of a large internet platform with billions of users. More importantly, the model quality of Generative Recommenders empirically scales as a power-law of training compute across three orders of magnitude, up to GPT-3/LLaMa-2 scale, which reduces carbon footprint needed for future model developments, and further paves the way for the first foundational models in recommendations.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - AutoInt: Automatic Feature Interaction Learning via Self-Attentive Neural Networks
+AU  - Weiping Song
+AU  - Chence Shi
+AU  - Zhiping Xiao
+AU  - Zhijian Duan
+AU  - Yewen Xu
+AU  - Ming Zhang
+AU  - Jian Tang
+PY  - 2018
+T2  - International Conference on Information and Knowledge Management
+DO  - 10.1145/3357384.3357925
+UR  - https://www.semanticscholar.org/paper/08588a4e596b02f22ac77dc8300aaabc27cb66b4
+AB  - Click-through rate (CTR) prediction, which aims to predict the probability of a user clicking on an ad or an item, is critical to many online applications such as online advertising and recommender systems. The problem is very challenging since (1) the input features (e.g., the user id, user age, item id, item category) are usually sparse and high-dimensional, and (2) an effective prediction relies on high-order combinatorial features (a.k.a. cross features), which are very time-consuming to hand-craft by domain experts and are impossible to be enumerated. Therefore, there have been efforts in finding low-dimensional representations of the sparse and high-dimensional raw features and their meaningful combinations. In this paper, we propose an effective and efficient method called the AutoInt to automatically learn the high-order feature interactions of input features. Our proposed algorithm is very general, which can be applied to both numerical and categorical input features. Specifically, we map both the numerical and categorical features into the same low-dimensional space. Afterwards, a multi-head self-attentive neural network with residual connections is proposed to explicitly model the feature interactions in the low-dimensional space. With different layers of the multi-head self-attentive neural networks, different orders of feature combinations of input features can be modeled. The whole model can be efficiently fit on large-scale raw data in an end-to-end fashion. Experimental results on four real-world datasets show that our proposed approach not only outperforms existing state-of-the-art approaches for prediction but also offers good explainability. Code is available at: \urlhttps://github.com/DeepGraphLearning/RecommenderSystems.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - feature interaction
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - Behavior sequence transformer for e-commerce recommendation in Alibaba
+AU  - Qiwei Chen
+AU  - Huan Zhao
+AU  - Wei Li
+AU  - Pipei Huang
+AU  - Wenwu Ou
+PY  - 2019
+T2  - Proceedings of the 1st International Workshop on Deep Learning Practice for High-Dimensional Sparse Data
+DO  - 10.1145/3326937.3341261
+UR  - https://www.semanticscholar.org/paper/5eda6d680dc1360e6d1b835c236a91f9dd1918fc
+AB  - Deep learning based methods have been widely used in industrial recommendation systems (RSs). Previous works adopt an Embedding&MLP paradigm: raw features are embedded into low-dimensional vectors, which are then fed on to MLP for final recommendations. However, most of these works just concatenate different features, ignoring the sequential nature of users' behaviors. In this paper, we propose to use the powerful Transformer model to capture the sequential signals underlying users' behavior sequences for recommendation in Alibaba. Experimental results demonstrate the superiority of the proposed model, which is then deployed online at Taobao and obtain significant improvements in online Click-Through-Rate (CTR) comparing to two baselines.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - Bending the Scaling Law Curve in Large-Scale Recommendation Systems
+AU  - Qin Ding
+AU  - Kevin Course
+AU  - Linjian Ma
+AU  - Jianhui Sun
+AU  - Rouchen Liu
+AU  - Zhao Zhu
+AU  - Chunxing Yin
+AU  - Wei Li
+AU  - Dai Li
+AU  - Yu Shi
+AU  - Xuan Cao
+AU  - Ze Yang
+AU  - Han Li
+AU  - Xing Liu
+AU  - Bi Xue
+AU  - Hongwei Li
+AU  - Rui Jian
+AU  - Da He
+AU  - Jing Qian
+AU  - Matt Ma
+AU  - Qunshu Zhang
+AU  - Rui Li
+PY  - 2026
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2602.16986
+UR  - https://www.semanticscholar.org/paper/abda063ddc44a79f86650196daa45aab6f1728a1
+AB  - Learning from user interaction history through sequential models has become a cornerstone of large-scale recommender systems. Recent advances in large language models have revealed promising scaling laws, sparking a surge of research into long-sequence modeling and deeper architectures for recommendation tasks. However, many recent approaches rely heavily on cross-attention mechanisms to address the quadratic computational bottleneck in sequential modeling, which can limit the representational power gained from self-attention. We present ULTRA-HSTU, a novel sequential recommendation model developed through end-to-end model and system co-design. By innovating in the design of input sequences, sparse attention mechanisms, and model topology, ULTRA-HSTU achieves substantial improvements in both model quality and efficiency. Comprehensive benchmarking demonstrates that ULTRA-HSTU achieves remarkable scaling efficiency gains -- over 5x faster training scaling and 21x faster inference scaling compared to conventional models -- while delivering superior recommendation quality. Our solution is fully deployed at scale, serving billions of users daily and driving significant 4% to 8% consumption and engagement improvements in real-world production environments.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - Beyond Item IDs: Scaling Short-Form-Video Recommendation via Semantic-Native Long Sequence Modeling
+AU  - Ruixiao Sun
+AU  - Diego Uribe Mora
+AU  - Zhimeng Jiang
+AU  - Yuanzheng Lin
+AU  - Jiarui Wang
+AU  - Yuening Li
+AU  - Danfeng Guo
+AU  - Zhizhong Chen
+AU  - Chuanhao He
+AU  - Liang Liu
+PY  - 2026
+DO  - 10.1145/3805712.3808503
+UR  - https://www.semanticscholar.org/paper/5222a25d58fae5a5641cffd96538cdf994011e0f
+AB  - Capturing user interests across extensive watch histories is critical for short-form video recommendation, yet scaling sequence length is limited by two bottlenecks: the semantic sparsity of atomic Video IDs and the quadratic computational complexity of Transformers. Traditional orthogonal Video IDs fail to capture content relationships and demand large embedding tables, while the quadratic complexity of self-attention restricts the maximum sequence length under strict industrial latency and resource constraints. In this work, we present a production-deployed framework for modeling ultra-long user behavior sequences at a billion-user scale. We first address the representation bottleneck by adopting content-native Semantic IDs. By utilizing depth-truncated, coarse-grained Semantic IDs, we shrink the embedding table size from corpus cardinality. This compact representation naturally generalizes to cold-start content through shared semantic prefixes. Second, to overcome the sequence scaling barrier, we introduce a Global-Aware Compression Transformer that leverages non-parametric temporal folding and unified global query integration to effectively condense the sequence, alleviating both the memory and computational bottlenecks of standard self-attention. Offline profiling on our computing infrastructure demonstrates an order-of-magnitude reduction in peak memory footprint and a drastic decrease in computational overhead. This efficiency gain enables supporting longer sequence lengths at an affordable cost in production, yielding substantial online gains in satisfied user engagement and satisfied content consumption in large-scale online A/B tests.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - Beyond Positive Signals: Unlocking Implicit Negative Behaviors for Enhanced Sequential User Modeling
+AU  - Zexuan Cheng
+AU  - Yue Liu
+AU  - Jun Zhang
+AU  - Jie Jiang
+PY  - 2026
+UR  - https://www.semanticscholar.org/paper/49614a161c0a5de8de745f072e2563ba3b6bd399
+AB  - User behavior sequence modeling has become a central component in modern click-through rate (CTR) prediction. Over the past years, the community has invested substantial effort into improving how sequences are encoded, from target-aware attention and interest evolution networks to unified architectures that jointly process sequential and non-sequential features. However, a more fundamental question remains under-explored: what should constitute the behavior sequence? Current practice constructs sequences exclusively from positive interactions (clicks, purchases, completions), while the far more abundant implicit negative behaviors (skips, low engagement, scroll-past) are largely underutilized. As gains from longer positive sequences approach diminishing returns, we revisit this underutilized data source within the sequential modeling framework. In this paper, we demonstrate that mixed-polarity behavior sequences, which chronologically interleave positive and negative tokens within a fixed length budget, consistently outperform positive-only sequences across diverse model architectures with negligible additional computational overhead. We further identify a semantic indistinguishability problem inherent to naive polarity embeddings and propose Target-Aware Polarity Fusion (TAPF), a lightweight target-conditioned gating mechanism that provides additional gains by differentiating behavioral evidence. Notably, even the simpler polarity bias baseline captures the majority of improvement, underscoring that the primary contribution is the mixed-polarity data paradigm itself. Experiments on three public benchmarks demonstrate consistent improvements of +1.9% to +9.6% relative AUC across five architectures, which validate the practical value of our approach.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - CAN: Revisiting Feature Co-Action for Click-Through Rate Prediction
+AU  - Guorui Zhou
+AU  - Weijie Bian
+AU  - Kailun Wu
+AU  - Lejian Ren
+AU  - Qi Pi
+AU  - Yujing Zhang
+AU  - Can Xiao
+AU  - Xiang-Rong Sheng
+AU  - Na Mou
+AU  - Xinchen Luo
+AU  - Chi Zhang
+AU  - Xianjie Qiao
+AU  - Shiming Xiang
+AU  - Kun Gai
+AU  - Xiaoqiang Zhu
+AU  - Jian Xu
+PY  - 2020
+T2  - arXiv.org
+UR  - https://www.semanticscholar.org/paper/4e63451672ba22e1b28cce1efd73d81b5e82d2c4
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - feature interaction
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - Context and Attribute-Aware Sequential Recommendation via Cross-Attention
+AU  - Ahmed Rashed
+AU  - Shereen Elsayed
+AU  - L. Schmidt-Thieme
+PY  - 2022
+T2  - ACM Conference on Recommender Systems
+DO  - 10.1145/3523227.3546777
+UR  - https://www.semanticscholar.org/paper/27a4f7b4ca8cf704a71e8b6291fba9ddfdf32082
+AB  - In sparse recommender settings, users’ context and item attributes play a crucial role in deciding which items to recommend next. Despite that, recent works in sequential and time-aware recommendations usually either ignore both aspects or only consider one of them, limiting their predictive performance. In this paper, we address these limitations by proposing a context and attribute-aware recommender model (CARCA) that can capture the dynamic nature of the user profiles in terms of contextual features and item attributes via dedicated multi-head self-attention blocks that extract profile-level features and predict item scores. Also, unlike many of the current state-of-the-art sequential item recommendation approaches that use a simple dot-product between the most recent item’s latent features and the target items embeddings for scoring, CARCA uses cross-attention between all profile items and the target items to predict their final scores. This cross-attention allows CARCA to harness the correlation between old and recent items in the user profile and their influence on deciding which item to recommend next. Experiments on four real-world recommender system datasets show that the proposed model significantly outperforms all state-of-the-art models in the task of item recommendation and achieving improvements of up to 53% in Normalized Discounted Cumulative Gain (NDCG) and Hit-Ratio. Results also show that CARCA outperformed several state-of-the-art dedicated image-based recommender systems by merely utilizing image attributes extracted from a pre-trained ResNet50 in a black-box fashion.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - DCN V2: Improved Deep & Cross Network and Practical Lessons for Web-scale Learning to Rank Systems
+AU  - Ruoxi Wang
+AU  - Rakesh Shivanna
+AU  - D. Cheng
+AU  - Sagar Jain
+AU  - Dong Lin
+AU  - Lichan Hong
+AU  - Ed H. Chi
+PY  - 2020
+T2  - The Web Conference
+DO  - 10.1145/3442381.3450078
+UR  - https://www.semanticscholar.org/paper/e7744bd79b314a59686344515fa471e5acdc5eb4
+AB  - Learning effective feature crosses is the key behind building recommender systems. However, the sparse and large feature space requires exhaustive search to identify effective crosses. Deep & Cross Network (DCN) was proposed to automatically and efficiently learn bounded-degree predictive feature interactions. Unfortunately, in models that serve web-scale traffic with billions of training examples, DCN showed limited expressiveness in its cross network at learning more predictive feature interactions. Despite significant research progress made, many deep learning models in production still rely on traditional feed-forward neural networks to learn feature crosses inefficiently. In light of the pros/cons of DCN and existing feature interaction learning approaches, we propose an improved framework DCN-V2 to make DCN more practical in large-scale industrial settings. In a comprehensive experimental study with extensive hyper-parameter search and model tuning, we observed that DCN-V2 approaches outperform all the state-of-the-art algorithms on popular benchmark datasets. The improved DCN-V2 is more expressive yet remains cost efficient at feature interaction learning, especially when coupled with a mixture of low-rank architecture. DCN-V2 is simple, can be easily adopted as building blocks, and has delivered significant offline accuracy and online business metrics gains across many web-scale learning to rank systems at Google. Our code and tutorial are open-sourced as part of TensorFlow Recommenders (TFRS)1.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - feature interaction
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - Deep & Cross Network for Ad Click Predictions
+AU  - Ruoxi Wang
+AU  - Bin Fu
+AU  - G. Fu
+AU  - Mingliang Wang
+PY  - 2017
+T2  - ADKDD@KDD
+DO  - 10.1145/3124749.3124754
+UR  - https://www.semanticscholar.org/paper/ca870d3dbfdddaef4a92e60f53d2077dbe0fdd0a
+AB  - Feature engineering has been the key to the success of many prediction models. However, the process is nontrivial and often requires manual feature engineering or exhaustive searching. DNNs are able to automatically learn feature interactions; however, they generate all the interactions implicitly, and are not necessarily efficient in learning all types of cross features. In this paper, we propose the Deep & Cross Network (DCN) which keeps the benefits of a DNN model, and beyond that, it introduces a novel cross network that is more efficient in learning certain bounded-degree feature interactions. In particular, DCN explicitly applies feature crossing at each layer, requires no manual feature engineering, and adds negligible extra complexity to the DNN model. Our experimental results have demonstrated its superiority over the state-of-art algorithms on the CTR prediction dataset and dense classification dataset, in terms of both model accuracy and memory usage.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - feature interaction
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - Deep Interest Evolution Network for Click-Through Rate Prediction
+AU  - Guorui Zhou
+AU  - Na Mou
+AU  - Ying Fan
+AU  - Qi Pi
+AU  - Weijie Bian
+AU  - Chang Zhou
+AU  - Xiaoqiang Zhu
+AU  - Kun Gai
+PY  - 2018
+T2  - AAAI Conference on Artificial Intelligence
+DO  - 10.1609/aaai.v33i01.33015941
+UR  - https://www.semanticscholar.org/paper/70d5ceb59118334e1a6eed33a149234413147b92
+AB  - Click-through rate (CTR) prediction, whose goal is to estimate the probability of a user clicking on the item, has become one of the core tasks in the advertising system. For CTR prediction model, it is necessary to capture the latent user interest behind the user behavior data. Besides, considering the changing of the external environment and the internal cognition, user interest evolves over time dynamically. There are several CTR prediction methods for interest modeling, while most of them regard the representation of behavior as the interest directly, and lack specially modeling for latent interest behind the concrete behavior. Moreover, little work considers the changing trend of the interest. In this paper, we propose a novel model, named Deep Interest Evolution Network (DIEN), for CTR prediction. Specifically, we design interest extractor layer to capture temporal interests from history behavior sequence. At this layer, we introduce an auxiliary loss to supervise interest extracting at each step. As user interests are diverse, especially in the e-commerce system, we propose interest evolving layer to capture interest evolving process that is relative to the target item. At interest evolving layer, attention mechanism is embedded into the sequential structure novelly, and the effects of relative interests are strengthened during interest evolution. In the experiments on both public and industrial datasets, DIEN significantly outperforms the state-of-the-art solutions. Notably, DIEN has been deployed in the display advertisement system of Taobao, and obtained 20.7% improvement on CTR.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - Deep Interest Network for Click-Through Rate Prediction
+AU  - Guorui Zhou
+AU  - Cheng-Ning Song
+AU  - Xiaoqiang Zhu
+AU  - Xiao Ma
+AU  - Yanghui Yan
+AU  - Xi-Wang Dai
+AU  - Han Zhu
+AU  - Junqi Jin
+AU  - Han Li
+AU  - Kun Gai
+PY  - 2017
+T2  - Knowledge Discovery and Data Mining
+DO  - 10.1145/3219819.3219823
+UR  - https://www.semanticscholar.org/paper/b8c6ccd5c1eb4f9837fc4877d27e55b7349781be
+AB  - Click-through rate prediction is an essential task in industrial applications, such as online advertising. Recently deep learning based models have been proposed, which follow a similar Embedding&MLP paradigm. In these methods large scale sparse input features are first mapped into low dimensional embedding vectors, and then transformed into fixed-length vectors in a group-wise manner, finally concatenated together to fed into a multilayer perceptron (MLP) to learn the nonlinear relations among features. In this way, user features are compressed into a fixed-length representation vector, in regardless of what candidate ads are. The use of fixed-length vector will be a bottleneck, which brings difficulty for Embedding&MLP methods to capture user's diverse interests effectively from rich historical behaviors. In this paper, we propose a novel model: Deep Interest Network (DIN) which tackles this challenge by designing a local activation unit to adaptively learn the representation of user interests from historical behaviors with respect to a certain ad. This representation vector varies over different ads, improving the expressive ability of model greatly. Besides, we develop two techniques: mini-batch aware regularization and data adaptive activation function which can help training industrial deep networks with hundreds of millions of parameters. Experiments on two public datasets as well as an Alibaba real production dataset with over 2 billion samples demonstrate the effectiveness of proposed approaches, which achieve superior performance compared with state-of-the-art methods. DIN now has been successfully deployed in the online display advertising system in Alibaba, serving the main traffic.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - Feature-level Deeper Self-Attention Network for Sequential Recommendation
+AU  - Tingting Zhang
+AU  - Pengpeng Zhao
+AU  - Yanchi Liu
+AU  - Victor S. Sheng
+AU  - Jiajie Xu
+AU  - Deqing Wang
+AU  - Guanfeng Liu
+AU  - Xiaofang Zhou
+PY  - 2019
+T2  - International Joint Conference on Artificial Intelligence
+DO  - 10.24963/ijcai.2019/600
+UR  - https://www.semanticscholar.org/paper/63555b4f363ee72dd8d49d8deca68760542c0cd2
+AB  - Sequential recommendation, which aims to recommend next item that the user will likely interact in a near future, has become essential in various Internet applications. Existing methods usually consider the transition patterns between items, but ignore the transition patterns between features of items. We argue that only the item-level sequences cannot reveal the full sequential patterns, while explicit and implicit feature-level sequences can help extract the full sequential patterns. In this paper, we propose a novel method named Feature-level Deeper Self-Attention Network (FDSA) for sequential recommendation. Specifically, FDSA first integrates various heterogeneous features of items into feature sequences with different weights through a vanilla mechanism. After that, FDSA applies separated self-attention blocks on item-level sequences and feature-level sequences, respectively, to model item transition patterns and feature transition patterns. Then, we integrate the outputs of these two blocks to a fully-connected layer for next item recommendation. Finally, comprehensive experimental results demonstrate that considering the transition relationships between features can significantly improve the performance of sequential recommendation.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - HHFT: Hierarchical Heterogeneous Feature Transformer for Recommendation Systems
+AU  - Liren Yu
+AU  - Wenming Zhang
+AU  - Silu Zhou
+AU  - Tao Zhang
+AU  - Zhixuan Zhang
+AU  - Dan Ou
+PY  - 2025
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2511.20235
+UR  - https://www.semanticscholar.org/paper/dee9240878441cceac54141cd7c3d8e3e18ef7d0
+AB  - We propose HHFT (Hierarchical Heterogeneous Feature Transformer), a Transformer-based architecture tailored for industrial CTR prediction. HHFT addresses the limitations of DNN through three key designs: (1) Semantic Feature Partitioning: Grouping heterogeneous features (e.g. user profile, item information, behaviour sequennce) into semantically coherent blocks to preserve domain-specific information; (2) Heterogeneous Transformer Encoder: Adopting block-specific QKV projections and FFNs to avoid semantic confusion between distinct feature types; (3) Hiformer Layer: Capturing high-order interactions across features. Our findings reveal that Transformers significantly outperform DNN baselines, achieving a +0.4% improvement in CTR AUC at scale. We have successfully deployed the model on Taobao's production platform, observing a significant uplift in key business metrics, including a +0.6% increase in Gross Merchandise Value (GMV).
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - feature interaction
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - Hiformer: Heterogeneous Feature Interactions Learning with Transformers for Recommender Systems
+AU  - Huan Gui
+AU  - Ruoxi Wang
+AU  - Ke Yin
+AU  - Long Jin
+AU  - Maciej Kula
+AU  - Taibai Xu
+AU  - Lichan Hong
+AU  - E. Chi
+PY  - 2023
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2311.05884
+UR  - https://www.semanticscholar.org/paper/972db8f6f147c0078b3106ce84db991649e1b287
+AB  - Learning feature interaction is the critical backbone to building recommender systems. In web-scale applications, learning feature interaction is extremely challenging due to the sparse and large input feature space; meanwhile, manually crafting effective feature interactions is infeasible because of the exponential solution space. We propose to leverage a Transformer-based architecture with attention layers to automatically capture feature interactions. Transformer architectures have witnessed great success in many domains, such as natural language processing and computer vision. However, there has not been much adoption of Transformer architecture for feature interaction modeling in industry. We aim at closing the gap. We identify two key challenges for applying the vanilla Transformer architecture to web-scale recommender systems: (1) Transformer architecture fails to capture the heterogeneous feature interactions in the self-attention layer; (2) The serving latency of Transformer architecture might be too high to be deployed in web-scale recommender systems. We first propose a heterogeneous self-attention layer, which is a simple yet effective modification to the self-attention layer in Transformer, to take into account the heterogeneity of feature interactions. We then introduce \textsc{Hiformer} (\textbf{H}eterogeneous \textbf{I}nteraction Trans\textbf{former}) to further improve the model expressiveness. With low-rank approximation and model pruning, \hiformer enjoys fast inference for online deployment. Extensive offline experiment results corroborates the effectiveness and efficiency of the \textsc{Hiformer} model. We have successfully deployed the \textsc{Hiformer} model to a real world large scale App ranking model at Google Play, with significant improvement in key engagement metrics (up to +2.66\%).
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - feature interaction
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - IAT: Instance-As-Token Compression for Historical User Sequence Modeling in Industrial Recommender Systems
+AU  - Xinchun Li
+AU  - Ning Zhang
+AU  - Qianqian Yang
+AU  - Fei Teng
+AU  - Wenlin Zhao
+AU  - Hui Yang
+AU  - Hengyue Shi
+AU  - Linlan Chen
+AU  - Yixin Wu
+AU  - Zhen Wang
+AU  - Daiye Hou
+AU  - Fei Qin
+AU  - Lele Yu
+AU  - Yaocheng Tan
+PY  - 2026
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2604.08933
+UR  - https://www.semanticscholar.org/paper/89c0fc184169ecc816917a3da6fdee529ff98fe3
+AB  - Although sophisticated sequence modeling paradigms have achieved remarkable success in recommender systems, the information capacity of hand-crafted sequential features constrains the performance upper bound. To better enhance user experience by encoding historical interaction patterns, this paper presents a novel two-stage sequence modeling framework termed Instance-As-Token (IAT). The first stage of IAT compresses all features of each historical interaction instance into a unified instance embedding, which encodes the interaction characteristics in a compact yet informative token. Both temporal-order and user-order compression schemes are proposed, with the latter better aligning with the demands of downstream sequence modeling. The second stage involves the downstream task fetching fixed-length compressed instance tokens via timestamps and adopting standard sequence modeling approaches to learn long-range preferences patterns. Extensive experiments demonstrate that IAT significantly outperforms state-of-the-art methods and exhibits superior in-domain and cross-domain transferability. IAT has been successfully deployed in real-world industrial recommender systems, including e-commerce advertising, shopping mall marketing, and live-streaming e-commerce, delivering substantial improvements in key business metrics.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - LONGER: Scaling Up Long Sequence Modeling in Industrial Recommenders
+AU  - Zheng Chai
+AU  - Qin Ren
+AU  - Xijun Xiao
+AU  - Hui Yang
+AU  - Bo Han
+AU  - Sijun Zhang
+AU  - Di Chen
+AU  - Hui Lu
+AU  - Wenlin Zhao
+AU  - Lele Yu
+AU  - Xionghang Xie
+AU  - Shiru Ren
+AU  - Xiang Sun
+AU  - Yaocheng Tan
+AU  - Peng Xu
+AU  - Yuchao Zheng
+AU  - Di Wu
+PY  - 2025
+T2  - ACM Conference on Recommender Systems
+DO  - 10.1145/3705328.3748065
+UR  - https://www.semanticscholar.org/paper/6620f99ca8e6c4ef088f31f28ae3c74503c492ba
+AB  - Modeling ultra-long user behavior sequences is critical for capturing both long- and short-term preferences in industrial recommender systems. Existing solutions typically rely on two-stage or indirect modeling paradigms, incurring upstream-downstream inconsistency and computational inefficiency. In this paper, we present LONGER, a Long-sequence Optimized traNsformer for GPU-Efficient Recommenders. LONGER incorporates (i) a global token mechanism for stabilizing attention over long contexts, (ii) a token merge module with lightweight InnerTransformers and hybrid attention strategy to reduce quadratic complexity, and (iii) a series of engineering optimizations, including training with mixed-precision and activation recomputation, KV cache serving, and the fully synchronous model training and serving framework for unified GPU-based dense and sparse parameter updates. LONGER consistently outperforms strong baselines in both offline metrics and online A/B testing in both advertising and e-commerce services at ByteDance, validating its consistent effectiveness and industrial-level scaling laws. Currently, LONGER has been validated and fully deployed across dozens of real-world influential scenarios at ByteDance, serving billions of users.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - MSN: A Memory-based Sparse Activation Scaling Framework for Large-scale Industrial Recommendation
+AU  - Shikang Wu
+AU  - Hui Lu
+AU  - Jinqiu Jin
+AU  - Zheng Chai
+AU  - Shiyong Hong
+AU  - Junjie Zhang
+AU  - Shanlei Mu
+AU  - Kaiyuan Ma
+AU  - Tianyi Liu
+AU  - Yuchao Zheng
+AU  - Zhe Wang
+AU  - Jingjian Lin
+PY  - 2026
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2602.07526
+UR  - https://www.semanticscholar.org/paper/8eec6554fe0870edf62d9394d1878b4704c9f28e
+AB  - Scaling deep learning recommendation models is an effective way to improve model expressiveness. Existing approaches often incur substantial computational overhead, making them difficult to deploy in large-scale industrial systems under strict latency constraints. Recent sparse activation scaling methods, such as Sparse Mixture-of-Experts, reduce computation by activating only a subset of parameters, but still suffer from high memory access costs and limited personalization capacity due to the large size and small number of experts. To address these challenges, we propose MSN, a memory-based sparse activation scaling framework for recommendation models. MSN dynamically retrieves personalized representations from a large parameterized memory and integrates them into downstream feature interaction modules via a memory gating mechanism, enabling fine-grained personalization with low computational overhead. To enable further expansion of the memory capacity while keeping both computational and memory access costs under control, MSN adopts a Product-Key Memory (PKM) mechanism, which factorizes the memory retrieval complexity from linear time to sub-linear complexity. In addition, normalization and over-parameterization techniques are introduced to maintain balanced memory utilization and prevent memory retrieval collapse. We further design customized Sparse-Gather operator and adopt the AirTopK operator to improve training and inference efficiency in industrial settings. Extensive experiments demonstrate that MSN consistently improves recommendation performance while maintaining high efficiency. Moreover, MSN has been successfully deployed in the Douyin Search Ranking System, achieving significant gains over deployed state-of-the-art models in both offline evaluation metrics and large-scale online A/B test.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - feature interaction
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - OneRank: Unified Transformer-Native Ranking Architecture for Multi-Task Recommendation
+AU  - Jiakai Tang
+AU  - Sunhao Dai
+AU  - Kun Wang
+AU  - Zhiluohan Guo
+AU  - Yu Zhao
+AU  - Cong Fu
+AU  - Kangle Wu
+AU  - Yabo Ni
+AU  - Anxiang Zeng
+AU  - Xu Chen
+AU  - Jun Xu
+PY  - 2026
+UR  - https://www.semanticscholar.org/paper/c44aa264999e08e76f54f6ea8b90cfc722a66499
+AB  - Multi-task learning (MTL) is essential in recommender systems to enable complementary learning among diverse user feedback. While modern industrial practices have shifted from DNNs to Transformer-centric architectures to strengthen sequence modeling and scaling capacity, they still decouple feature encoding from multi-task prediction, treating the Transformer as a task-agnostic encoder. This design fundamentally limits the performance and scalability by (1) creating an information bottleneck under heterogeneous task objectives, (2) inducing gradient interference that leads to the seesaw phenomenon, and (3) forcing a dataflow transition in which attention-based, context-adaptive representation learning is converted to static feed-forward task prediction with incompatible information read-write dynamics. We propose OneRank, a Transformer-native multi-task ranking framework that eliminates encoder-predictor separation and introduces task-private channels for forward representation learning and backward optimization, enabling task-specialized learning while reducing inter-task interference. In the forward pass, OneRank learns task-specific representations bottom-up through task-conditioned information selection, candidate-aware contextualization, and controlled cross-task interaction. In the backward pass, cross-task gradient detachment isolates task-private parameter updates from shared knowledge extraction modules, preventing negative transfer. We further replace static task-specific MLP scorers with dynamic matching-based scoring for context-aware personalized ranking. By internalizing multi-task reasoning within the Transformer stack, OneRank establishes a unified and scalable architectural paradigm. Offline and online experiments on large-scale industrial datasets show that OneRank significantly outperforms state-of-the-art baselines while maintaining computational efficiency.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - RankMixer: Scaling Up Ranking Models in Industrial Recommenders
+AU  - Jie Zhu
+AU  - Zhifang Fan
+AU  - Xiaoxie Zhu
+AU  - Yuchen Jiang
+AU  - Hangyu Wang
+AU  - Xintian Han
+AU  - Haoran Ding
+AU  - Xinmin Wang
+AU  - Wenlin Zhao
+AU  - Zhen Gong
+AU  - Hui Yang
+AU  - Zheng Chai
+AU  - Zhe Chen
+AU  - Yuchao Zheng
+AU  - Qiwei Chen
+AU  - Feng Zhang
+AU  - Xun Zhou
+AU  - Peng Xu
+AU  - Xiao Yang
+AU  - Di Wu
+AU  - Zuotao Liu
+PY  - 2025
+T2  - International Conference on Information and Knowledge Management
+DO  - 10.1145/3746252.3761507
+UR  - https://www.semanticscholar.org/paper/71366a2db41eca8dae10dc043bf013940e5e493c
+AB  - Recent progress on large language models (LLMs) has spurred interest in scaling up recommendation systems, yet two practical obstacles remain. First, training and serving cost on industrial Recommenders must respect strict latency bounds and high QPS demands. Second, most human-designed feature-crossing modules in ranking models were inherited from the CPU era and fail to exploit modern GPUs, resulting in low Model Flops Utilization (MFU) and poor scalability. We introduce RankMixer, a hardware-aware model design tailored towards a unified and scalable feature-interaction architecture. RankMixer retains the transformer's high parallelism while replacing quadratic self-attention with multi-head token mixing module for higher efficiency. Besides, RankMixer maintains both the modeling for distinct feature subspaces and cross-feature-space interactions with Per-token FFNs. We further extend it to one billion parameters with a Sparse-MoE variant for higher ROI. A dynamic routing strategy is adapted to address the inadequacy and imbalance of experts training. Experiments show RankMixer's superior scaling abilities on a trillion-scale production dataset. By replacing previously diverse handcrafted low-MFU modules with RankMixer, we boost the model MFU from 4.5% to 45%, and scale our online ranking model parameters by two orders of magnitude while maintaining roughly the same inference latency. We verify RankMixer's universality with online A/B tests across two core application scenarios (Recommendation and Advertisement). Finally, we launch 1B Dense-Parameters RankMixer for full traffic serving without increasing the serving cost, which improves user active days by 0.3% and total in-app usage duration by 1.08%.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - background
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -
+
+TY  - CP
+TI  - STORE: Semantic Tokenization, Orthogonal Rotation and Efficient Attention for Scaling Up Ranking Models
+AU  - Yi Xu
+AU  - Chaofan Fan
+AU  - Jinxin Hu
+AU  - Yu Zhang
+AU  - Xiaoyi Zeng
+AU  - Jing Zhang
+PY  - 2025
+T2  - arXiv.org
+DO  - 10.48550/arXiv.2511.18805
+UR  - https://www.semanticscholar.org/paper/0857a40640dabdbf5d6e297f6d21552bc72114bc
+AB  - Ranking models have become an important part of modern personalized recommendation systems. However, significant challenges persist in handling high-cardinality, heterogeneous, and sparse feature spaces, particularly regarding model scalability and efficiency. We identify two key bottlenecks: (i) Representation Bottleneck: Driven by the high cardinality and dynamic nature of features, model capacity is forced into sparse-activated embedding layers, leading to low-rank representations. This, in turn, triggers phenomena like"One-Epoch"and"Interaction-Collapse,"ultimately hindering model scalability.(ii) Computational Bottleneck: Integrating all heterogeneous features into a unified model triggers an explosion in the number of feature tokens, rendering traditional attention mechanisms computationally demanding and susceptible to attention dispersion. To dismantle these barriers, we introduce STORE, a unified and scalable token-based ranking framework built upon three core innovations: (1) Semantic Tokenization fundamentally tackles feature heterogeneity and sparsity by decomposing high-cardinality sparse features into a compact set of stable semantic tokens; and (2) Orthogonal Rotation Transformation is employed to rotate the subspace spanned by low-cardinality static features, which facilitates more efficient and effective feature interactions; and (3) Efficient attention that filters low-contributing tokens to improve computional efficiency while preserving model accuracy. Across extensive offline experiments and online A/B tests, our framework consistently improves prediction accuracy(online CTR by 2.71%, AUC by 1.195%) and training effeciency (1.84 throughput).
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - feature interaction
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - Scaling Recommender Transformers to One Billion Parameters
+AU  - Kirill Khrylchenko
+AU  - Artem Matveev
+AU  - Sergei Makeev
+AU  - Vladimir Baikalov
+PY  - 2025
+T2  - Knowledge Discovery and Data Mining
+DO  - 10.1145/3770854.3783916
+UR  - https://www.semanticscholar.org/paper/1001f61f4964d5849dd0dbdd09397baf11ef30c1
+AB  - While large transformer models have been successfully used in many real-world applications such as natural language processing, computer vision, and speech processing, scaling transformers for recommender systems remains a challenging problem. Recently, the Generative Recommenders framework was proposed as a way to scale beyond typical Deep Learning Recommendation Models (DLRMs). By reformulating recommendation as a sequential transduction task, it improves scaling properties in terms of compute. Nevertheless, the largest encoder configuration reported by the HSTU authors is only 176 million parameters --- far smaller than the hundreds of billions (or even trillions) that are now common in language models. In this work, we present a recipe for training large transformer recommenders with up to one billion parameters. We show that autoregressive learning on user histories naturally decomposes into two subtasks, feedback prediction and next-item prediction, and demonstrate that this decomposition scales effectively across a wide range of transformer sizes. Furthermore, we report a successful deployment on a large-scale music platform serving millions of users. In online A/B tests, the proposed model increases total listening time by +2.26% and raises the likelihood of user likes by +6.37%, constituting (to our knowledge) the largest improvement in recommendation quality reported for any deep learning-based system in the platform's history.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - Search-based User Interest Modeling with Lifelong Sequential Behavior Data for Click-Through Rate Prediction
+AU  - Qi Pi
+AU  - Xiaoqiang Zhu
+AU  - Guorui Zhou
+AU  - Yujing Zhang
+AU  - Zhe Wang
+AU  - Lejian Ren
+AU  - Ying Fan
+AU  - Kun Gai
+PY  - 2020
+T2  - International Conference on Information and Knowledge Management
+DO  - 10.1145/3340531.3412744
+UR  - https://www.semanticscholar.org/paper/75a618a86b67b8b32224b77eae8ed37c536826da
+AB  - Rich user behavior data has been proven to be of great value for click-through rate prediction tasks, especially in industrial applications such as recommender systems and online advertising. Both industry and academy have paid much attention to this topic and propose different approaches to modeling with long sequential user behavior data. Among them, memory network based model MIMN proposed by Alibaba, achieves SOTA with the co-design of both learning algorithm and serving system. MIMN is the first industrial solution that can model sequential user behavior data with length scaling up to 1000. However, MIMN fails to precisely capture user interests given a specific candidate item when the length of user behavior sequence increases further, say, by 10 times or more. This challenge exists widely in previously proposed approaches. In this paper, we tackle this problem by designing a new modeling paradigm, which we name as Search-based Interest Model (SIM). SIM extracts user interests with two cascaded search units: (i) General Search Unit (GSU) acts as a general search from the raw and arbitrary long sequential behavior data, with query information from candidate item, and gets a Sub user Behavior Sequence (SBS) which is relevant to candidate item; (ii) Exact Search Unit (ESU) models the precise relationship between candidate item and SBS. This cascaded search paradigm enables SIM with a better ability to model lifelong sequential behavior data in both scalability and accuracy. Apart from the learning algorithm, we also introduce our hands-on experience on how to implement SIM in large scale industrial systems. Since 2019, SIM has been deployed in the display advertising system in Alibaba, bringing 7.1% CTR and 4.4% RPM lift, which is significant to the business. Serving the main traffic in our real system now, SIM models sequential user behavior data with maximum length reaching up to 54000, pushing SOTA to 54x.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - SinkRec: Mitigating Semantic State Sink in Long Sequence Recommendation with Memory-Conditioned Gated Delta Networks
+AU  - Zhuang Zhuang
+AU  - Zhipeng Wei
+AU  - Jinan Dai
+AU  - Jie Chen
+AU  - Fei Pan
+AU  - Peng Jiang
+AU  - Kun Gai
+PY  - 2026
+UR  - https://www.semanticscholar.org/paper/bc290564e83475fb67cdfa33624620ec461fe8b8
+AB  - Linear attention provides an efficient backbone for long-sequence recommendation by avoiding the quadratic cost of standard Transformers, but its compressed recurrent state can be dominated by repetitive behavior patterns. We identify this phenomenon as semantic state sink, where recurring semantics over-occupy the recurrent state and bias subsequent readouts. To mitigate semantic state sink, we propose SinkRec, a hybrid memory-transition looped architecture that decouples collaborative behavioral pattern storage from dynamic transition modeling. SinkRec externalizes recurring local patterns into a learnable conditional memory through residual vector quantization, reinjects the retrieved codes, and exposes memory key-value pairs to the attention block. It further introduces Temporal-Aware State-Relation Differential Gated DeltaNet (TDGD), which uses memory to purify recurrent writing and reading by suppressing memory-covered updates and removing memory-aligned readout responses. This design turns recurring semantics from state-competing signals into memory-retrievable patterns, allowing the recurrent state to focus on dynamic transitions and alleviating semantic state sink with linear-time efficiency. Experiments on public and industrial datasets demonstrate the effectiveness and efficiency of SinkRec.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - sequence modeling
+N1  - Relevant CTR/ranking/recommendation paper that covers one side of the puzzle.
+ER  -
+
+TY  - CP
+TI  - xDeepFM: Combining Explicit and Implicit Feature Interactions for Recommender Systems
+AU  - Jianxun Lian
+AU  - Xiaohuan Zhou
+AU  - Fuzheng Zhang
+AU  - Zhongxia Chen
+AU  - Xing Xie
+AU  - Guangzhong Sun
+PY  - 2018
+T2  - Knowledge Discovery and Data Mining
+DO  - 10.1145/3219819.3220023
+UR  - https://www.semanticscholar.org/paper/3448e6a5039417dc1ae890efeca3bef5390ace7c
+AB  - Combinatorial features are essential for the success of many commercial models. Manually crafting these features usually comes with high cost due to the variety, volume and velocity of raw data in web-scale systems. Factorization based models, which measure interactions in terms of vector product, can learn patterns of combinatorial features automatically and generalize to unseen features as well. With the great success of deep neural networks (DNNs) in various fields, recently researchers have proposed several DNN-based factorization model to learn both low- and high-order feature interactions. Despite the powerful ability of learning an arbitrary function from data, plain DNNs generate feature interactions implicitly and at the bit-wise level. In this paper, we propose a novel Compressed Interaction Network (CIN), which aims to generate feature interactions in an explicit fashion and at the vector-wise level. We show that the CIN share some functionalities with convolutional neural networks (CNNs) and recurrent neural networks (RNNs). We further combine a CIN and a classical DNN into one unified model, and named this new model eXtreme Deep Factorization Machine (xDeepFM). On one hand, the xDeepFM is able to learn certain bounded-degree feature interactions explicitly; on the other hand, it can learn arbitrary low- and high-order feature interactions implicitly. We conduct comprehensive experiments on three real-world datasets. Our results demonstrate that xDeepFM outperforms state-of-the-art models. We have released the source code of xDeepFM at https://github.com/Leavingseason/xDeepFM.
+KW  - popipaper:hyformer-unified-modeling
+KW  - popipaper-score:3
+KW  - feature interaction
+N1  - Recognized lineage/background paper for the unified modeling puzzle.
+ER  -

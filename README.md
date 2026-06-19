@@ -1,0 +1,80 @@
+# PopiPaper
+
+PopiPaper v0 is a workspace-first literature discovery tool. It is designed for research tasks where you start from a seed paper, expand a citation graph, screen candidates, export Zotero-ready files, and generate a report.
+
+The first acceptance workflow is:
+
+```powershell
+uv run popipaper workflow hyformer-puzzle
+```
+
+It creates or resumes:
+
+```text
+workspaces/hyformer-unified-modeling/
+```
+
+and writes:
+
+- citation metadata under `state/`
+- API cache under `raw/`
+- optional PaperCopilot offline imports under `state/papers.jsonl`
+- candidate tables under `candidates/`
+- Zotero-ready RIS/BibTeX/CSV under `zotero/`
+- the final report under `reports/`
+- Zotero PDF attachment status under `zotero/zotero_pdf_verification.json`
+
+## Common Commands
+
+```powershell
+uv run popipaper doctor
+uv run popipaper workspace init hyformer-unified-modeling
+uv run popipaper workspace status hyformer-unified-modeling
+uv run popipaper workflow hyformer-puzzle --help
+uv run popipaper papercopilot list
+uv run popipaper papercopilot import feature-cross-recommend-2025-2026 --dataset iclr2026 --dataset icml2025 --dataset nips2025 --keyword recommend
+uv run popipaper zotero sync hyformer-unified-modeling --min-score 3 --reimport-missing-pdf
+uv run popipaper reading plan hyformer-unified-modeling --min-score 4 --limit 12
+uv run popipaper reading status hyformer-unified-modeling
+```
+
+PaperCopilot JSON data is used for offline venue-level screening. It lives under
+`D:\pyprojects\popipaper\data\papercopilot\*.json`, with a fallback to the legacy
+`D:\pyprojects\search-papers\data\paper_search\papercopilot\*.json` directory.
+These files are large and ignored by git. For the source split between
+PaperCopilot and API metadata enrichment, see
+[docs/papercopilot-data-source.md](docs/papercopilot-data-source.md).
+
+For details on how PopiPaper attaches PDFs to Zotero items and why existing
+metadata-only items are re-imported instead of modified in place, see
+[docs/zotero-pdf-attachment.md](docs/zotero-pdf-attachment.md).
+
+For the paper-reading workflow migrated from the legacy project, see
+[docs/paper-reading-protocol.md](docs/paper-reading-protocol.md). The `reading
+plan` command creates `reading/index.csv`, `reading/state.md`, per-paper
+sub-agent task files, and note templates from the screened workspace papers.
+
+## Environment
+
+PopiPaper reads secrets from environment variables and `.env` files. Secret values should stay in `.env`; do not commit that file.
+
+Loading priority:
+
+1. Existing OS/process environment variables.
+2. `POPIPAPER_ENV_FILE`, if set.
+3. `D:\pyprojects\popipaper\.env`.
+4. Legacy fallback: `D:\pyprojects\search-papers\.env`.
+5. Built-in defaults for non-secret settings such as `POPIPAPER_LLM_BASE_URL` and `POPIPAPER_LLM_MODEL`.
+
+There is a template at `.env.example`. The working `.env` in this project root was copied from the legacy `search-papers` project so this new package can run independently.
+
+Useful variables:
+
+```dotenv
+POPIPAPER_S2_API_KEY=...
+POPIPAPER_LLM_API_KEY=...
+POPIPAPER_LLM_BASE_URL=https://api.deepseek.com/v1
+POPIPAPER_LLM_MODEL=deepseek-chat
+```
+
+No API key is required for the rule-based HyFormer workflow, but a Semantic Scholar key improves citation coverage and rate limits.

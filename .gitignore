@@ -1,0 +1,10 @@
+.env
+.env.local
+.env.*.local
+.idea/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+workspaces/*/raw/
+data/papercopilot/*.json

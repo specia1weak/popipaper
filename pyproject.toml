@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "popipaper"
+version = "0.2.0"
+description = "Workspace-first literature discovery, citation graph screening, Zotero export, and report generation."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "openai>=1.30.0",
+  "python-dotenv>=1.0.0",
+  "requests>=2.31.0",
+]
+
+[project.scripts]
+popipaper = "popipaper.cli.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/popipaper"]
+
+[tool.hatch.build]
+include = [
+  "src/popipaper/**/*.py",
+  "prompts/**/*.md",
+  "docs/**/*.md",
+]

@@ -1,0 +1,42 @@
+# Run Log
+- 2026-06-19T00:54:38+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T00:54:39+08:00 Semantic Scholar seed resolved: s2:78ce8ef1b42eb62feb376c44e09831ea797118fe
+- 2026-06-19T00:54:44+08:00 Seed set: HyFormer: Revisiting the Roles of Sequence Modeling and Feature Interaction in CTR Prediction
+- 2026-06-19T00:54:45+08:00 Forward citation hop 1 collected: 14
+- 2026-06-19T00:55:05+08:00 Forward citation hop 2 collected: 8
+- 2026-06-19T00:55:09+08:00 Seed references collected: 24
+- 2026-06-19T00:55:36+08:00 Curated topic anchors added: 16
+- 2026-06-19T00:55:36+08:00 Screened 55 papers for unified feature-sequence modeling.
+- 2026-06-19T00:55:36+08:00 Zotero-ready artifacts exported: 36 papers.
+- 2026-06-19T00:55:36+08:00 Report generated: D:\pyprojects\popipaper\workspaces\hyformer-unified-modeling\reports\hyformer_unified_modeling_report.md
+- 2026-06-19T00:56:07+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T00:56:07+08:00 Semantic Scholar seed resolved: s2:78ce8ef1b42eb62feb376c44e09831ea797118fe
+- 2026-06-19T00:56:07+08:00 Seed set: HyFormer: Revisiting the Roles of Sequence Modeling and Feature Interaction in CTR Prediction
+- 2026-06-19T00:56:07+08:00 Forward citation hop 1 collected: 14
+- 2026-06-19T00:56:07+08:00 Forward citation hop 2 collected: 8
+- 2026-06-19T00:56:07+08:00 Seed references collected: 24
+- 2026-06-19T00:56:07+08:00 Curated topic anchors added: 16
+- 2026-06-19T00:56:07+08:00 Screened 55 papers for unified feature-sequence modeling.
+- 2026-06-19T00:56:07+08:00 Zotero-ready artifacts exported: 36 papers.
+- 2026-06-19T00:56:07+08:00 Report generated: D:\pyprojects\popipaper\workspaces\hyformer-unified-modeling\reports\hyformer_unified_modeling_report.md
+- 2026-06-19T00:56:13+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T01:00:49+08:00 Zotero sync attempted: imported=29, skipped=7, failed=0
+- 2026-06-19T01:01:12+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T01:01:12+08:00 Report generated: D:\pyprojects\popipaper\workspaces\hyformer-unified-modeling\reports\hyformer_unified_modeling_report.md
+- 2026-06-19T10:03:35+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T10:03:40+08:00 Zotero sync attempted: imported=0, imported_with_pdf=0, reimported_with_pdf=1, skipped=0, pdf_failed=0, failed=0
+- 2026-06-19T10:04:09+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T10:09:30+08:00 Zotero sync attempted: imported=0, imported_with_pdf=0, reimported_with_pdf=27, skipped=9, pdf_failed=0, failed=0
+- 2026-06-19T10:21:13+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T10:21:13+08:00 Report generated: D:\pyprojects\popipaper\workspaces\hyformer-unified-modeling\reports\hyformer_unified_modeling_report.md
+- 2026-06-19T10:22:31+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T10:23:18+08:00 Zotero sync attempted: imported=0, imported_with_pdf=0, reimported_with_pdf=1, skipped=35, pdf_failed=0, failed=0
+- 2026-06-19T10:24:39+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T10:24:39+08:00 Report generated: D:\pyprojects\popipaper\workspaces\hyformer-unified-modeling\reports\hyformer_unified_modeling_report.md
+- 2026-06-19T10:24:47+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T10:24:47+08:00 Report generated: D:\pyprojects\popipaper\workspaces\hyformer-unified-modeling\reports\hyformer_unified_modeling_report.md
+- 2026-06-19T10:36:14+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T10:36:14+08:00 Reading plan generated: 11 papers, blocked=0.
+- 2026-06-19T10:36:54+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T10:40:11+08:00 Workspace ready: hyformer-unified-modeling
+- 2026-06-19T10:40:12+08:00 PaperCopilot import: iclr2026=5

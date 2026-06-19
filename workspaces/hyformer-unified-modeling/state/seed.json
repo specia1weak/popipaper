@@ -1,0 +1,102 @@
+{
+  "paper_id": "s2:78ce8ef1b42eb62feb376c44e09831ea797118fe",
+  "title": "HyFormer: Revisiting the Roles of Sequence Modeling and Feature Interaction in CTR Prediction",
+  "authors": [
+    "Yunwen Huang",
+    "Shiyong Hong",
+    "Xijun Xiao",
+    "Jinqiu Jin",
+    "Xuanyuan Luo",
+    "Zhe Wang",
+    "Zheng Chai",
+    "Shikang Wu",
+    "Yuchao Zheng",
+    "Jingjian Lin"
+  ],
+  "year": "2026",
+  "venue": "arXiv.org",
+  "abstract": "Industrial large-scale recommendation models (LRMs) face the challenge of jointly modeling long-range user behavior sequences and heterogeneous non-sequential features under strict efficiency constraints. However, most existing architectures employ a decoupled pipeline: long sequences are first compressed with a query-token based sequence compressor like LONGER, followed by fusion with dense features through token-mixing modules like RankMixer, which thereby limits both the representation capacity and the interaction flexibility. This paper presents HyFormer, a unified hybrid transformer architecture that tightly integrates long-sequence modeling and feature interaction into a single backbone. From the perspective of sequence modeling, we revisit and redesign query tokens in LRMs, and frame the LRM modeling task as an alternating optimization process that integrates two core components: Query Decoding which expands non-sequential features into Global Tokens and performs long sequence decoding over layer-wise key-value representations of long behavioral sequences; and Query Boosting which enhances cross-query and cross-sequence heterogeneous interactions via efficient token mixing. The two complementary mechanisms are performed iteratively to refine semantic representations across layers. Extensive experiments on billion-scale industrial datasets demonstrate that HyFormer consistently outperforms strong LONGER and RankMixer baselines under comparable parameter and FLOPs budgets, while exhibiting superior scaling behavior with increasing parameters and FLOPs. Large-scale online A/B tests in high-traffic production systems further validate its effectiveness, showing significant gains over deployed state-of-the-art models. These results highlight the practicality and scalability of HyFormer as a unified modeling framework for industrial LRMs.",
+  "url": "https://www.semanticscholar.org/paper/78ce8ef1b42eb62feb376c44e09831ea797118fe",
+  "pdf_url": "https://arxiv.org/pdf/2601.12681v2",
+  "doi": "10.48550/arXiv.2601.12681",
+  "arxiv_id": "2601.12681",
+  "s2_id": "78ce8ef1b42eb62feb376c44e09831ea797118fe",
+  "openalex_id": "",
+  "source": "semantic_scholar",
+  "citation_count": 14,
+  "reference_count": 24,
+  "fields_of_study": [
+    "Computer Science"
+  ],
+  "discovered_by": "arxiv_id; semantic_scholar_title_search",
+  "raw": {
+    "paperId": "78ce8ef1b42eb62feb376c44e09831ea797118fe",
+    "externalIds": {
+      "DBLP": "journals/corr/abs-2601-12681",
+      "ArXiv": "2601.12681",
+      "DOI": "10.48550/arXiv.2601.12681",
+      "CorpusId": 284911219
+    },
+    "url": "https://www.semanticscholar.org/paper/78ce8ef1b42eb62feb376c44e09831ea797118fe",
+    "title": "HyFormer: Revisiting the Roles of Sequence Modeling and Feature Interaction in CTR Prediction",
+    "venue": "arXiv.org",
+    "year": 2026,
+    "referenceCount": 24,
+    "citationCount": 14,
+    "openAccessPdf": {
+      "url": "",
+      "status": null,
+      "license": null,
+      "disclaimer": "Notice: Paper or abstract available at https://arxiv.org/abs/2601.12681, which is subject to the license by the author or copyright owner provided with this content. Please go to the source to verify the license and copyright information for your use."
+    },
+    "fieldsOfStudy": [
+      "Computer Science"
+    ],
+    "publicationTypes": [
+      "JournalArticle"
+    ],
+    "authors": [
+      {
+        "authorId": "2405838783",
+        "name": "Yunwen Huang"
+      },
+      {
+        "authorId": "2405765478",
+        "name": "Shiyong Hong"
+      },
+      {
+        "authorId": "2360276020",
+        "name": "Xijun Xiao"
+      },
+      {
+        "authorId": "2406444110",
+        "name": "Jinqiu Jin"
+      },
+      {
+        "authorId": "2405824935",
+        "name": "Xuanyuan Luo"
+      },
+      {
+        "authorId": "2405880114",
+        "name": "Zhe Wang"
+      },
+      {
+        "authorId": "2344750486",
+        "name": "Zheng Chai"
+      },
+      {
+        "authorId": "2392964632",
+        "name": "Shikang Wu"
+      },
+      {
+        "authorId": "2441541909",
+        "name": "Yuchao Zheng"
+      },
+      {
+        "authorId": "2393145658",
+        "name": "Jingjian Lin"
+      }
+    ],
+    "abstract": "Industrial large-scale recommendation models (LRMs) face the challenge of jointly modeling long-range user behavior sequences and heterogeneous non-sequential features under strict efficiency constraints. However, most existing architectures employ a decoupled pipeline: long sequences are first compressed with a query-token based sequence compressor like LONGER, followed by fusion with dense features through token-mixing modules like RankMixer, which thereby limits both the representation capacity and the interaction flexibility. This paper presents HyFormer, a unified hybrid transformer architecture that tightly integrates long-sequence modeling and feature interaction into a single backbone. From the perspective of sequence modeling, we revisit and redesign query tokens in LRMs, and frame the LRM modeling task as an alternating optimization process that integrates two core components: Query Decoding which expands non-sequential features into Global Tokens and performs long sequence decoding over layer-wise key-value representations of long behavioral sequences; and Query Boosting which enhances cross-query and cross-sequence heterogeneous interactions via efficient token mixing. The two complementary mechanisms are performed iteratively to refine semantic representations across layers. Extensive experiments on billion-scale industrial datasets demonstrate that HyFormer consistently outperforms strong LONGER and RankMixer baselines under comparable parameter and FLOPs budgets, while exhibiting superior scaling behavior with increasing parameters and FLOPs. Large-scale online A/B tests in high-traffic production systems further validate its effectiveness, showing significant gains over deployed state-of-the-art models. These results highlight the practicality and scalability of HyFormer as a unified modeling framework for industrial LRMs."
+  }
+}

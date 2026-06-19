@@ -1,0 +1,525 @@
+{
+  "status": {
+    "connector_running": true,
+    "local_api_enabled": true,
+    "zotero_version": "9.0.5",
+    "connector_api_version": "3",
+    "total_items": 2285
+  },
+  "requested_count": 36,
+  "attach_pdf": true,
+  "reimport_missing_pdf": true,
+  "imported": [],
+  "imported_with_pdf": [],
+  "reimported_with_pdf": [
+    {
+      "paper_id": "s2:4e63451672ba22e1b28cce1efd73d81b5e82d2c4",
+      "title": "CAN: Revisiting Feature Co-Action for Click-Through Rate Prediction",
+      "item_key": "3URQXDGM",
+      "pdf_child_count": 0,
+      "pdf_url": "https://arxiv.org/pdf/2011.05625",
+      "session_id": "popipaper-324a1a03-782e-4149-9cac-e225e97d9845",
+      "connector_item_id": "item-d99f61c0-eb5e-490d-a3fa-702ff903ffa3",
+      "pdf_bytes": 834284
+    }
+  ],
+  "skipped_existing": [
+    {
+      "paper_id": "s2:1a7ab47953ce345fcbd25d1c874d7641ab0fbf44",
+      "title": "DeRes: Decoupling Residual Stability and Adaptivity for Scalable CTR Prediction",
+      "item_key": "54BC8XQM",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2606.07980"
+    },
+    {
+      "paper_id": "s2:78ce8ef1b42eb62feb376c44e09831ea797118fe",
+      "title": "HyFormer: Revisiting the Roles of Sequence Modeling and Feature Interaction in CTR Prediction",
+      "item_key": "ITGLWJ66",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2601.12681v2"
+    },
+    {
+      "paper_id": "s2:af6ad532a98b968c7a457fbd9b1848ef004b664b",
+      "title": "MDL: A Unified Multi-Distribution Learner in Large-scale Industrial Recommendation through Tokenization",
+      "item_key": "G9BH3ELZ",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2602.07520"
+    },
+    {
+      "paper_id": "s2:e5f520602ba5f3f156cb9a29eb7a5afe2cc1ff68",
+      "title": "MixFormer: Co-Scaling Up Dense and Sequence in Industrial Recommenders",
+      "item_key": "59VZGMV3",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2602.14110"
+    },
+    {
+      "paper_id": "s2:cb97e4dc6d68285b02c656a9a9a305c21af282e6",
+      "title": "OneTrans: Unified Feature Interaction and Sequence Modeling with One Transformer in Industrial Recommender",
+      "item_key": "QPZLL4U4",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2510.26104"
+    },
+    {
+      "paper_id": "s2:d581d84494a9422b834a23ed758544539bdcdc2d",
+      "title": "Query-Mixed Interest Extraction and Heterogeneous Interaction: A Scalable CTR Model for Industrial Recommender Systems",
+      "item_key": "ARKCC48E",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2602.09387"
+    },
+    {
+      "paper_id": "s2:543ac591524d4a4470e75fde46ad2547904aa625",
+      "title": "Sample Is Feature: Beyond Item-Level, Toward Sample-Level Tokens for Unified Large Recommender Models",
+      "item_key": "ELALDKMN",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2604.15650"
+    },
+    {
+      "paper_id": "s2:aa5fabbc5664f935dd5abfdcc1a31ee52a68f732",
+      "title": "TokenFormer: Unify the Multi-Field and Sequential Recommendation Worlds",
+      "item_key": "LVJZFP29",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2604.13737"
+    },
+    {
+      "paper_id": "s2:d566c5a4f65e8f394da126b0187a1d337e3b7773",
+      "title": "Bridging Sequential and Contextual Features with a Dual-View of Fine-grained Core-Behaviors and Global Interest-Distribution",
+      "item_key": "MTF5WWTU",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2603.12578"
+    },
+    {
+      "paper_id": "s2:1d122a074c936fcfd95faf44608e377a9d1799c8",
+      "title": "DeepFM: A Factorization-Machine based Neural Network for CTR Prediction",
+      "item_key": "XAEDM3G9",
+      "pdf_child_count": 1,
+      "pdf_url": "https://www.ijcai.org/proceedings/2017/0239.pdf"
+    },
+    {
+      "paper_id": "s2:24261fd493ec289a59602e5b934b874f2e57719e",
+      "title": "RankUp: Towards High-rank Representations for Large Scale Advertising Recommender Systems",
+      "item_key": "2GDWDPVK",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2604.17878"
+    },
+    {
+      "paper_id": "s2:a1a05b4c7e8adfe15345885da40c73c12f189e39",
+      "title": "Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations",
+      "item_key": "TWPEJA7S",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2402.17152"
+    },
+    {
+      "paper_id": "s2:08588a4e596b02f22ac77dc8300aaabc27cb66b4",
+      "title": "AutoInt: Automatic Feature Interaction Learning via Self-Attentive Neural Networks",
+      "item_key": "R7GACM97",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/1810.11921"
+    },
+    {
+      "paper_id": "s2:5eda6d680dc1360e6d1b835c236a91f9dd1918fc",
+      "title": "Behavior sequence transformer for e-commerce recommendation in Alibaba",
+      "item_key": "58N385CM",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/1905.06874"
+    },
+    {
+      "paper_id": "s2:abda063ddc44a79f86650196daa45aab6f1728a1",
+      "title": "Bending the Scaling Law Curve in Large-Scale Recommendation Systems",
+      "item_key": "AXS6AGW2",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2602.16986"
+    },
+    {
+      "paper_id": "s2:5222a25d58fae5a5641cffd96538cdf994011e0f",
+      "title": "Beyond Item IDs: Scaling Short-Form-Video Recommendation via Semantic-Native Long Sequence Modeling",
+      "item_key": "TVMYG546",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2606.07546"
+    },
+    {
+      "paper_id": "s2:49614a161c0a5de8de745f072e2563ba3b6bd399",
+      "title": "Beyond Positive Signals: Unlocking Implicit Negative Behaviors for Enhanced Sequential User Modeling",
+      "item_key": "N6QEND9W",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2606.15252"
+    },
+    {
+      "paper_id": "s2:27a4f7b4ca8cf704a71e8b6291fba9ddfdf32082",
+      "title": "Context and Attribute-Aware Sequential Recommendation via Cross-Attention",
+      "item_key": "F25YQBCJ",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2204.06519"
+    },
+    {
+      "paper_id": "s2:e7744bd79b314a59686344515fa471e5acdc5eb4",
+      "title": "DCN V2: Improved Deep & Cross Network and Practical Lessons for Web-scale Learning to Rank Systems",
+      "item_key": "YJVKFJSG",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2008.13535"
+    },
+    {
+      "paper_id": "s2:ca870d3dbfdddaef4a92e60f53d2077dbe0fdd0a",
+      "title": "Deep & Cross Network for Ad Click Predictions",
+      "item_key": "5XFVQF4X",
+      "pdf_child_count": 1,
+      "pdf_url": "http://dl.acm.org/ft_gateway.cfm?id=3124754&type=pdf"
+    },
+    {
+      "paper_id": "s2:70d5ceb59118334e1a6eed33a149234413147b92",
+      "title": "Deep Interest Evolution Network for Click-Through Rate Prediction",
+      "item_key": "8GQX7J9L",
+      "pdf_child_count": 1,
+      "pdf_url": "https://ojs.aaai.org/index.php/AAAI/article/download/4545/4423"
+    },
+    {
+      "paper_id": "s2:b8c6ccd5c1eb4f9837fc4877d27e55b7349781be",
+      "title": "Deep Interest Network for Click-Through Rate Prediction",
+      "item_key": "6AAZI8GB",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/1706.06978"
+    },
+    {
+      "paper_id": "s2:63555b4f363ee72dd8d49d8deca68760542c0cd2",
+      "title": "Feature-level Deeper Self-Attention Network for Sequential Recommendation",
+      "item_key": "RUYVJDYX",
+      "pdf_child_count": 1,
+      "pdf_url": "https://www.ijcai.org/proceedings/2019/0600.pdf"
+    },
+    {
+      "paper_id": "s2:dee9240878441cceac54141cd7c3d8e3e18ef7d0",
+      "title": "HHFT: Hierarchical Heterogeneous Feature Transformer for Recommendation Systems",
+      "item_key": "D2XW5MUZ",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2511.20235"
+    },
+    {
+      "paper_id": "s2:972db8f6f147c0078b3106ce84db991649e1b287",
+      "title": "Hiformer: Heterogeneous Feature Interactions Learning with Transformers for Recommender Systems",
+      "item_key": "2V8CUYBJ",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2311.05884"
+    },
+    {
+      "paper_id": "s2:89c0fc184169ecc816917a3da6fdee529ff98fe3",
+      "title": "IAT: Instance-As-Token Compression for Historical User Sequence Modeling in Industrial Recommender Systems",
+      "item_key": "GESDQNEK",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2604.08933"
+    },
+    {
+      "paper_id": "s2:6620f99ca8e6c4ef088f31f28ae3c74503c492ba",
+      "title": "LONGER: Scaling Up Long Sequence Modeling in Industrial Recommenders",
+      "item_key": "598F7P7I",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2505.04421"
+    },
+    {
+      "paper_id": "s2:8eec6554fe0870edf62d9394d1878b4704c9f28e",
+      "title": "MSN: A Memory-based Sparse Activation Scaling Framework for Large-scale Industrial Recommendation",
+      "item_key": "9TVNMSHH",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2602.07526"
+    },
+    {
+      "paper_id": "s2:c44aa264999e08e76f54f6ea8b90cfc722a66499",
+      "title": "OneRank: Unified Transformer-Native Ranking Architecture for Multi-Task Recommendation",
+      "item_key": "ECXK6WYZ",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2606.16838"
+    },
+    {
+      "paper_id": "s2:71366a2db41eca8dae10dc043bf013940e5e493c",
+      "title": "RankMixer: Scaling Up Ranking Models in Industrial Recommenders",
+      "item_key": "9J2S74SB",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2507.15551"
+    },
+    {
+      "paper_id": "s2:0857a40640dabdbf5d6e297f6d21552bc72114bc",
+      "title": "STORE: Semantic Tokenization, Orthogonal Rotation and Efficient Attention for Scaling Up Ranking Models",
+      "item_key": "XXZXXFE2",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2511.18805"
+    },
+    {
+      "paper_id": "s2:1001f61f4964d5849dd0dbdd09397baf11ef30c1",
+      "title": "Scaling Recommender Transformers to One Billion Parameters",
+      "item_key": "SS8JBF5U",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2507.15994"
+    },
+    {
+      "paper_id": "s2:75a618a86b67b8b32224b77eae8ed37c536826da",
+      "title": "Search-based User Interest Modeling with Lifelong Sequential Behavior Data for Click-Through Rate Prediction",
+      "item_key": "LLZP97ND",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2006.05639"
+    },
+    {
+      "paper_id": "s2:bc290564e83475fb67cdfa33624620ec461fe8b8",
+      "title": "SinkRec: Mitigating Semantic State Sink in Long Sequence Recommendation with Memory-Conditioned Gated Delta Networks",
+      "item_key": "IN3UV58Q",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2606.09888"
+    },
+    {
+      "paper_id": "s2:3448e6a5039417dc1ae890efeca3bef5390ace7c",
+      "title": "xDeepFM: Combining Explicit and Implicit Feature Interactions for Recommender Systems",
+      "item_key": "8P4LJTRR",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/1803.05170"
+    }
+  ],
+  "skipped_existing_with_pdf": [
+    {
+      "paper_id": "s2:1a7ab47953ce345fcbd25d1c874d7641ab0fbf44",
+      "title": "DeRes: Decoupling Residual Stability and Adaptivity for Scalable CTR Prediction",
+      "item_key": "54BC8XQM",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2606.07980"
+    },
+    {
+      "paper_id": "s2:78ce8ef1b42eb62feb376c44e09831ea797118fe",
+      "title": "HyFormer: Revisiting the Roles of Sequence Modeling and Feature Interaction in CTR Prediction",
+      "item_key": "ITGLWJ66",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2601.12681v2"
+    },
+    {
+      "paper_id": "s2:af6ad532a98b968c7a457fbd9b1848ef004b664b",
+      "title": "MDL: A Unified Multi-Distribution Learner in Large-scale Industrial Recommendation through Tokenization",
+      "item_key": "G9BH3ELZ",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2602.07520"
+    },
+    {
+      "paper_id": "s2:e5f520602ba5f3f156cb9a29eb7a5afe2cc1ff68",
+      "title": "MixFormer: Co-Scaling Up Dense and Sequence in Industrial Recommenders",
+      "item_key": "59VZGMV3",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2602.14110"
+    },
+    {
+      "paper_id": "s2:cb97e4dc6d68285b02c656a9a9a305c21af282e6",
+      "title": "OneTrans: Unified Feature Interaction and Sequence Modeling with One Transformer in Industrial Recommender",
+      "item_key": "QPZLL4U4",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2510.26104"
+    },
+    {
+      "paper_id": "s2:d581d84494a9422b834a23ed758544539bdcdc2d",
+      "title": "Query-Mixed Interest Extraction and Heterogeneous Interaction: A Scalable CTR Model for Industrial Recommender Systems",
+      "item_key": "ARKCC48E",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2602.09387"
+    },
+    {
+      "paper_id": "s2:543ac591524d4a4470e75fde46ad2547904aa625",
+      "title": "Sample Is Feature: Beyond Item-Level, Toward Sample-Level Tokens for Unified Large Recommender Models",
+      "item_key": "ELALDKMN",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2604.15650"
+    },
+    {
+      "paper_id": "s2:aa5fabbc5664f935dd5abfdcc1a31ee52a68f732",
+      "title": "TokenFormer: Unify the Multi-Field and Sequential Recommendation Worlds",
+      "item_key": "LVJZFP29",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2604.13737"
+    },
+    {
+      "paper_id": "s2:d566c5a4f65e8f394da126b0187a1d337e3b7773",
+      "title": "Bridging Sequential and Contextual Features with a Dual-View of Fine-grained Core-Behaviors and Global Interest-Distribution",
+      "item_key": "MTF5WWTU",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2603.12578"
+    },
+    {
+      "paper_id": "s2:1d122a074c936fcfd95faf44608e377a9d1799c8",
+      "title": "DeepFM: A Factorization-Machine based Neural Network for CTR Prediction",
+      "item_key": "XAEDM3G9",
+      "pdf_child_count": 1,
+      "pdf_url": "https://www.ijcai.org/proceedings/2017/0239.pdf"
+    },
+    {
+      "paper_id": "s2:24261fd493ec289a59602e5b934b874f2e57719e",
+      "title": "RankUp: Towards High-rank Representations for Large Scale Advertising Recommender Systems",
+      "item_key": "2GDWDPVK",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2604.17878"
+    },
+    {
+      "paper_id": "s2:a1a05b4c7e8adfe15345885da40c73c12f189e39",
+      "title": "Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations",
+      "item_key": "TWPEJA7S",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2402.17152"
+    },
+    {
+      "paper_id": "s2:08588a4e596b02f22ac77dc8300aaabc27cb66b4",
+      "title": "AutoInt: Automatic Feature Interaction Learning via Self-Attentive Neural Networks",
+      "item_key": "R7GACM97",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/1810.11921"
+    },
+    {
+      "paper_id": "s2:5eda6d680dc1360e6d1b835c236a91f9dd1918fc",
+      "title": "Behavior sequence transformer for e-commerce recommendation in Alibaba",
+      "item_key": "58N385CM",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/1905.06874"
+    },
+    {
+      "paper_id": "s2:abda063ddc44a79f86650196daa45aab6f1728a1",
+      "title": "Bending the Scaling Law Curve in Large-Scale Recommendation Systems",
+      "item_key": "AXS6AGW2",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2602.16986"
+    },
+    {
+      "paper_id": "s2:5222a25d58fae5a5641cffd96538cdf994011e0f",
+      "title": "Beyond Item IDs: Scaling Short-Form-Video Recommendation via Semantic-Native Long Sequence Modeling",
+      "item_key": "TVMYG546",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2606.07546"
+    },
+    {
+      "paper_id": "s2:49614a161c0a5de8de745f072e2563ba3b6bd399",
+      "title": "Beyond Positive Signals: Unlocking Implicit Negative Behaviors for Enhanced Sequential User Modeling",
+      "item_key": "N6QEND9W",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2606.15252"
+    },
+    {
+      "paper_id": "s2:27a4f7b4ca8cf704a71e8b6291fba9ddfdf32082",
+      "title": "Context and Attribute-Aware Sequential Recommendation via Cross-Attention",
+      "item_key": "F25YQBCJ",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2204.06519"
+    },
+    {
+      "paper_id": "s2:e7744bd79b314a59686344515fa471e5acdc5eb4",
+      "title": "DCN V2: Improved Deep & Cross Network and Practical Lessons for Web-scale Learning to Rank Systems",
+      "item_key": "YJVKFJSG",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2008.13535"
+    },
+    {
+      "paper_id": "s2:ca870d3dbfdddaef4a92e60f53d2077dbe0fdd0a",
+      "title": "Deep & Cross Network for Ad Click Predictions",
+      "item_key": "5XFVQF4X",
+      "pdf_child_count": 1,
+      "pdf_url": "http://dl.acm.org/ft_gateway.cfm?id=3124754&type=pdf"
+    },
+    {
+      "paper_id": "s2:70d5ceb59118334e1a6eed33a149234413147b92",
+      "title": "Deep Interest Evolution Network for Click-Through Rate Prediction",
+      "item_key": "8GQX7J9L",
+      "pdf_child_count": 1,
+      "pdf_url": "https://ojs.aaai.org/index.php/AAAI/article/download/4545/4423"
+    },
+    {
+      "paper_id": "s2:b8c6ccd5c1eb4f9837fc4877d27e55b7349781be",
+      "title": "Deep Interest Network for Click-Through Rate Prediction",
+      "item_key": "6AAZI8GB",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/1706.06978"
+    },
+    {
+      "paper_id": "s2:63555b4f363ee72dd8d49d8deca68760542c0cd2",
+      "title": "Feature-level Deeper Self-Attention Network for Sequential Recommendation",
+      "item_key": "RUYVJDYX",
+      "pdf_child_count": 1,
+      "pdf_url": "https://www.ijcai.org/proceedings/2019/0600.pdf"
+    },
+    {
+      "paper_id": "s2:dee9240878441cceac54141cd7c3d8e3e18ef7d0",
+      "title": "HHFT: Hierarchical Heterogeneous Feature Transformer for Recommendation Systems",
+      "item_key": "D2XW5MUZ",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2511.20235"
+    },
+    {
+      "paper_id": "s2:972db8f6f147c0078b3106ce84db991649e1b287",
+      "title": "Hiformer: Heterogeneous Feature Interactions Learning with Transformers for Recommender Systems",
+      "item_key": "2V8CUYBJ",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2311.05884"
+    },
+    {
+      "paper_id": "s2:89c0fc184169ecc816917a3da6fdee529ff98fe3",
+      "title": "IAT: Instance-As-Token Compression for Historical User Sequence Modeling in Industrial Recommender Systems",
+      "item_key": "GESDQNEK",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2604.08933"
+    },
+    {
+      "paper_id": "s2:6620f99ca8e6c4ef088f31f28ae3c74503c492ba",
+      "title": "LONGER: Scaling Up Long Sequence Modeling in Industrial Recommenders",
+      "item_key": "598F7P7I",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2505.04421"
+    },
+    {
+      "paper_id": "s2:8eec6554fe0870edf62d9394d1878b4704c9f28e",
+      "title": "MSN: A Memory-based Sparse Activation Scaling Framework for Large-scale Industrial Recommendation",
+      "item_key": "9TVNMSHH",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2602.07526"
+    },
+    {
+      "paper_id": "s2:c44aa264999e08e76f54f6ea8b90cfc722a66499",
+      "title": "OneRank: Unified Transformer-Native Ranking Architecture for Multi-Task Recommendation",
+      "item_key": "ECXK6WYZ",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2606.16838"
+    },
+    {
+      "paper_id": "s2:71366a2db41eca8dae10dc043bf013940e5e493c",
+      "title": "RankMixer: Scaling Up Ranking Models in Industrial Recommenders",
+      "item_key": "9J2S74SB",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2507.15551"
+    },
+    {
+      "paper_id": "s2:0857a40640dabdbf5d6e297f6d21552bc72114bc",
+      "title": "STORE: Semantic Tokenization, Orthogonal Rotation and Efficient Attention for Scaling Up Ranking Models",
+      "item_key": "XXZXXFE2",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2511.18805"
+    },
+    {
+      "paper_id": "s2:1001f61f4964d5849dd0dbdd09397baf11ef30c1",
+      "title": "Scaling Recommender Transformers to One Billion Parameters",
+      "item_key": "SS8JBF5U",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2507.15994"
+    },
+    {
+      "paper_id": "s2:75a618a86b67b8b32224b77eae8ed37c536826da",
+      "title": "Search-based User Interest Modeling with Lifelong Sequential Behavior Data for Click-Through Rate Prediction",
+      "item_key": "LLZP97ND",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2006.05639"
+    },
+    {
+      "paper_id": "s2:bc290564e83475fb67cdfa33624620ec461fe8b8",
+      "title": "SinkRec: Mitigating Semantic State Sink in Long Sequence Recommendation with Memory-Conditioned Gated Delta Networks",
+      "item_key": "IN3UV58Q",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/2606.09888"
+    },
+    {
+      "paper_id": "s2:3448e6a5039417dc1ae890efeca3bef5390ace7c",
+      "title": "xDeepFM: Combining Explicit and Implicit Feature Interactions for Recommender Systems",
+      "item_key": "8P4LJTRR",
+      "pdf_child_count": 1,
+      "pdf_url": "https://arxiv.org/pdf/1803.05170"
+    }
+  ],
+  "skipped_existing_without_pdf": [],
+  "pdf_unavailable": [],
+  "pdf_failed": [],
+  "failed": [],
+  "sync_status": "completed"
+}
