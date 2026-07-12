@@ -8,9 +8,10 @@ from typing import Any
 
 import requests
 
-from popipaper.core.jsonio import write_csv, write_json
-from popipaper.core.models import Paper, ScreeningDecision, stable_hash, title_slug
+from popipaper.core.jsonio import read_jsonl, write_csv, write_json
+from popipaper.core.models import Paper, ScreeningDecision, normalize_title, stable_hash, title_slug
 from popipaper.core.workspace import Workspace
+from popipaper.sources.base import PaperMeta
 from popipaper.zotero.client import ZoteroLocalClient, resolve_pdf_url
 
 
@@ -88,6 +89,7 @@ def materialize_workspace_pdfs(
         zotero_status and zotero_status.connector_running and zotero_status.local_api_enabled
     )
     http_session = requests.Session()
+    candidate_urls = _workspace_pdf_candidates(workspace)
 
     manifest_rows: list[dict[str, Any]] = []
     missing_rows: list[dict[str, Any]] = []
@@ -103,6 +105,7 @@ def materialize_workspace_pdfs(
             use_zotero=zotero_available,
             download=download,
             force=force,
+            pdf_candidates=candidate_urls.get(normalize_title(paper.title), ()),
         )
         if row["kind"] == "manifest":
             manifest_rows.append(row["data"])
@@ -187,9 +190,11 @@ def _materialize_one(
     use_zotero: bool,
     download: bool,
     force: bool,
+    pdf_candidates: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     dest = pdf_dir / _pdf_filename(paper, decision)
-    pdf_url = resolve_pdf_url(paper)
+    pdf_urls = _unique_urls((*pdf_candidates, resolve_pdf_url(paper)))
+    pdf_url = pdf_urls[0] if pdf_urls else ""
     zotero_item_key = ""
     pdf_child_key = ""
     zotero_error = ""
@@ -222,38 +227,43 @@ def _materialize_one(
         except Exception as exc:
             zotero_error = str(exc)
 
-    if download and pdf_url:
-        try:
-            status = _download_pdf(http_session, pdf_url, dest, force=force)
-            return {
-                "kind": "manifest",
-                "data": _manifest_row(
-                    paper,
-                    decision,
-                    zotero_item_key=zotero_item_key,
-                    pdf_child_key=pdf_child_key,
-                    status=status,
-                    source_kind="pdf_url",
-                    source_path=pdf_url,
-                    dest=dest,
-                ),
-            }
-        except Exception as exc:
-            return {
-                "kind": "error",
-                "data": {
-                    "paper_id": paper.paper_id,
-                    "score": decision.score,
-                    "category": decision.category,
-                    "title": paper.title,
-                    "year": paper.year,
-                    "zotero_item_key": zotero_item_key,
-                    "pdf_child_key": pdf_child_key,
-                    "pdf_url": pdf_url,
-                    "zotero_error": zotero_error,
-                    "error": str(exc),
-                },
-            }
+    if download and pdf_urls:
+        attempts: list[dict[str, str]] = []
+        for candidate_url in pdf_urls:
+            try:
+                status = _download_pdf(http_session, candidate_url, dest, force=force)
+                return {
+                    "kind": "manifest",
+                    "data": _manifest_row(
+                        paper,
+                        decision,
+                        zotero_item_key=zotero_item_key,
+                        pdf_child_key=pdf_child_key,
+                        status=status,
+                        source_kind="pdf_candidate",
+                        source_path=candidate_url,
+                        dest=dest,
+                    ),
+                }
+            except Exception as exc:
+                attempts.append({"url": candidate_url, "error": str(exc)})
+        return {
+            "kind": "error",
+            "data": {
+                "paper_id": paper.paper_id,
+                "score": decision.score,
+                "category": decision.category,
+                "title": paper.title,
+                "year": paper.year,
+                "zotero_item_key": zotero_item_key,
+                "pdf_child_key": pdf_child_key,
+                "pdf_url": pdf_url,
+                "pdf_candidates": list(pdf_urls),
+                "zotero_error": zotero_error,
+                "attempts": attempts,
+                "error": f"All {len(pdf_urls)} PDF candidates failed validation or download",
+            },
+        }
 
     reason = "No Zotero PDF child and no resolvable PDF URL"
     if zotero_error and not pdf_url:
@@ -273,6 +283,28 @@ def _materialize_one(
             "pdf_url": pdf_url,
         },
     }
+
+
+def _workspace_pdf_candidates(workspace: Workspace) -> dict[str, tuple[str, ...]]:
+    """Load ranked candidates retained by the source-neutral metadata catalog."""
+    result: dict[str, tuple[str, ...]] = {}
+    for row in read_jsonl(workspace.paper_meta_path):
+        meta = PaperMeta.from_dict(row)
+        key = normalize_title(meta.title)
+        if key:
+            result[key] = _unique_urls((*result.get(key, ()), *meta.ranked_pdf_urls))
+    return result
+
+
+def _unique_urls(values: tuple[str, ...]) -> tuple[str, ...]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for value in values:
+        text = str(value or "").strip()
+        if text and text not in seen:
+            seen.add(text)
+            result.append(text)
+    return tuple(result)
 
 
 def _pdf_filename(paper: Paper, decision: ScreeningDecision) -> str:

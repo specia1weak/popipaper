@@ -3,6 +3,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping
+from urllib.parse import urlparse
 
 from popipaper.core.models import Paper, stable_paper_id
 
@@ -141,7 +142,16 @@ class PaperMeta:
 
     @property
     def primary_pdf_url(self) -> str:
-        return self.pdf_urls[0] if self.pdf_urls else ""
+        return self.ranked_pdf_urls[0] if self.ranked_pdf_urls else ""
+
+    @property
+    def ranked_pdf_urls(self) -> tuple[str, ...]:
+        """Return every PDF candidate in resolver preference order.
+
+        Search sources only nominate URLs.  The materializer still validates
+        the HTTP response before accepting a candidate as a PDF.
+        """
+        return tuple(sorted(self.pdf_urls, key=_pdf_url_score, reverse=True))
 
     @property
     def paper_id(self) -> str:
@@ -176,6 +186,28 @@ class PaperMeta:
             fields_of_study=[],
             discovered_by="; ".join(self.discovered_by),
             raw=dict(self.source_metadata),
+        )
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> "PaperMeta":
+        values = dict(data)
+        return cls(
+            source=str(values.get("source") or ""),
+            source_record_id=str(values.get("source_record_id") or ""),
+            title=str(values.get("title") or ""),
+            authors=tuple(values.get("authors") or ()),
+            year=str(values.get("year") or ""),
+            venue=str(values.get("venue") or ""),
+            abstract=str(values.get("abstract") or ""),
+            url=str(values.get("url") or ""),
+            pdf_urls=tuple(values.get("pdf_urls") or ()),
+            doi=str(values.get("doi") or ""),
+            arxiv_id=str(values.get("arxiv_id") or ""),
+            s2_id=str(values.get("s2_id") or ""),
+            openalex_id=str(values.get("openalex_id") or ""),
+            keywords=tuple(values.get("keywords") or ()),
+            discovered_by=tuple(values.get("discovered_by") or ()),
+            source_metadata=values.get("source_metadata") if isinstance(values.get("source_metadata"), dict) else {},
         )
 
     @classmethod
@@ -271,3 +303,26 @@ def _unique_strings(values: Iterable[Any]) -> tuple[str, ...]:
             seen.add(text)
             result.append(text)
     return tuple(result)
+
+
+def _pdf_url_score(value: str) -> tuple[int, int]:
+    url = str(value or "").strip()
+    parsed = urlparse(url)
+    host = parsed.netloc.casefold()
+    path = parsed.path.casefold()
+    score = 0
+    if host in {"arxiv.org", "www.arxiv.org"} and path.startswith("/pdf/"):
+        score = 100
+    elif "ncbi.nlm.nih.gov" in host and "/pmc/" in path:
+        score = 98
+    elif any(name in host for name in ("biorxiv.org", "medrxiv.org")) and ".full.pdf" in path:
+        score = 96
+    elif path.endswith(".pdf") or "/pdf/" in path or path.endswith("/pdf"):
+        score = 90
+    elif host == "openreview.net" and path in {"/pdf", "/attachment"}:
+        score = 75
+    elif host == "doi.org":
+        score = 10
+    elif url:
+        score = 40
+    return score, -len(url)

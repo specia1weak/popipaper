@@ -381,7 +381,7 @@ def _authors(value: Any) -> tuple[str, ...]:
         else:
             name = str(item or "").strip()
         if name:
-            authors.append(name)
+            authors.append(re.sub(r"\s+\d{4}$", "", name).strip())
     return tuple(authors)
 
 

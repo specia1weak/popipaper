@@ -1,6 +1,52 @@
 # PopiPaper
 
-PopiPaper v0 is a workspace-first literature discovery tool. It is designed for research tasks where you start from a seed paper, expand a citation graph, screen candidates, export Zotero-ready files, and generate a report.
+PopiPaper is a workspace-first literature quick-inspection tool. Its primary path is now
+`venue/year recall -> abstract enrichment -> screening -> Zotero export -> optional PDF fetch`.
+Citation expansion and the original HyFormer workflow remain available, but PDF parsing is intentionally downstream of discovery and selection.
+
+## Literature Quickscan
+
+Inspect source availability before making network requests:
+
+```powershell
+uv run popipaper sources list
+uv run popipaper sources coverage --venue ICLR --year 2025
+```
+
+Search or run the whole reversible quickscan path:
+
+```powershell
+uv run popipaper search iclr-ranking `
+  --venue ICLR --year 2025 `
+  --query recommendation
+
+uv run popipaper quickscan kdd-ranking `
+  --venue KDD --year 2025 `
+  --query recommendation `
+  --topic "recommendation systems" `
+  --min-score 3
+```
+
+Automatic venue/year routing is:
+
+```text
+PaperCopilot local dataset
+  -> DBLP for scopes not present locally
+  -> OpenAlex for unresolved or DBLP-cap-limited scopes
+```
+
+`search` enriches only missing abstracts with Semantic Scholar by default; use
+`--no-enrich` to separate recall from enrichment. DBLP supplies bibliography but
+no abstracts. arXiv supplies its Atom `summary`, and OpenAlex reconstructs its
+abstract inverted index when one is available, so those records are not sent to
+Semantic Scholar unless their abstract is actually missing or unusable.
+
+`quickscan` writes workspace state, screening results, Zotero-ready RIS/BibTeX/CSV,
+and `reports/quickscan_report.md`. It does not modify Zotero or download PDFs unless
+`--sync-zotero` or `--fetch-pdfs` is explicitly supplied.
+
+See [docs/search-and-quickscan.md](docs/search-and-quickscan.md) for source guarantees,
+DBLP/Semantic Scholar matching rules, resumable artifacts, and failure semantics.
 
 The first acceptance workflow is:
 
@@ -31,6 +77,12 @@ and writes:
 uv run popipaper doctor
 uv run popipaper workspace init hyformer-unified-modeling
 uv run popipaper workspace status hyformer-unified-modeling
+uv run popipaper sources list
+uv run popipaper sources coverage --venue ICLR --year 2025
+uv run popipaper search literature-map --venue ICLR --year 2025 --query recommendation
+uv run popipaper enrich literature-map
+uv run popipaper quickscan literature-map --venue ICLR --year 2025 --query recommendation --topic "recommendation systems"
+uv run popipaper fetch literature-map --min-score 3
 uv run popipaper workflow hyformer-puzzle --help
 uv run popipaper papercopilot list
 uv run popipaper papercopilot import feature-cross-recommend-2025-2026 --dataset iclr2026 --dataset icml2025 --dataset nips2025 --keyword recommend
@@ -51,9 +103,10 @@ For details on how PopiPaper attaches PDFs to Zotero items and why existing
 metadata-only items are re-imported instead of modified in place, see
 [docs/zotero-pdf-attachment.md](docs/zotero-pdf-attachment.md).
 
-To place selected PDFs directly under a workspace, run `papers materialize`.
-It first tries to copy Zotero PDF attachments, then falls back to direct
-`pdf_url` / arXiv / DOI-derived downloads, and writes:
+To place selected PDFs directly under a workspace, run `fetch` or `papers materialize`.
+It first tries to copy Zotero PDF attachments, then tries every ranked PDF candidate
+retained in `state/paper_meta.jsonl`. Each HTTP response is validated as a PDF;
+an invalid landing page falls through to the next candidate. It writes:
 
 ```text
 workspaces/<workspace>/papers/pdfs/

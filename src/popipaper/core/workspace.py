@@ -41,6 +41,7 @@ class Workspace:
             self.raw_dir / "semantic_scholar",
             self.raw_dir / "openalex",
             self.raw_dir / "arxiv",
+            self.raw_dir / "dblp",
             self.candidates_dir,
             self.zotero_dir,
             self.reports_dir,
@@ -82,6 +83,22 @@ class Workspace:
     @property
     def papers_path(self) -> Path:
         return self.state_dir / "papers.jsonl"
+
+    @property
+    def paper_meta_path(self) -> Path:
+        return self.state_dir / "paper_meta.jsonl"
+
+    @property
+    def source_plan_path(self) -> Path:
+        return self.state_dir / "source_plan.json"
+
+    @property
+    def search_runs_path(self) -> Path:
+        return self.state_dir / "search_runs.jsonl"
+
+    @property
+    def enrichment_runs_path(self) -> Path:
+        return self.state_dir / "enrichment_runs.jsonl"
 
     @property
     def edges_path(self) -> Path:
@@ -227,15 +244,20 @@ class Workspace:
 
     def status(self) -> dict[str, Any]:
         seed = self.get_seed()
-        report_path = self.reports_dir / "hyformer_unified_modeling_report.md"
+        report_paths = sorted(self.reports_dir.glob("*.md")) if self.reports_dir.exists() else []
+        report_path = report_paths[-1] if report_paths else self.reports_dir / "quickscan_report.md"
         return {
             "name": self.name,
             "path": str(self.path),
             "exists": self.path.exists(),
             "seed": seed.title if seed else "",
             "paper_count": len(self.load_papers()),
+            "paper_meta_count": len(read_jsonl(self.paper_meta_path)),
+            "search_run_count": len(read_jsonl(self.search_runs_path)),
+            "enrichment_run_count": len(read_jsonl(self.enrichment_runs_path)),
             "edge_count": len(self.load_edges()),
             "screening_count": len(self.load_screenings()),
             "report_exists": report_path.exists(),
+            "report_count": len(report_paths),
             "report_path": str(report_path),
         }

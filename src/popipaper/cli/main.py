@@ -9,8 +9,10 @@ from typing import Any
 from popipaper.core.config import PROJECT_ROOT, WORKSPACE_ROOT, Settings, environment_status, mask_secret
 from popipaper.core.jsonio import to_jsonable
 from popipaper.core.workspace import Workspace
+from popipaper.cli.research import add_research_parsers, execute_research_command
 from popipaper.literature.citation_graph import expand_forward_citations, resolve_seed
 from popipaper.literature.pdf_materialize import materialize_workspace_pdfs
+from popipaper.literature.quickscan_report import generate_quickscan_report
 from popipaper.literature.puzzle import run_hyformer_puzzle
 from popipaper.literature.reading_plan import create_reading_plan, reading_status
 from popipaper.literature.report import generate_hyformer_report
@@ -21,7 +23,10 @@ from popipaper.zotero.export import export_zotero_artifacts
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="popipaper")
+    parser = argparse.ArgumentParser(
+        prog="popipaper",
+        description="Workspace-first literature discovery, screening, PDF retrieval, and Zotero delivery.",
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser("doctor", help="Print configuration, environment, source, and Zotero diagnostics.")
@@ -49,10 +54,15 @@ def build_parser() -> argparse.ArgumentParser:
     citation_expand.add_argument("--max-first-hop", type=int, default=40)
     citation_expand.add_argument("--max-second-hop-per-paper", type=int, default=8)
 
-    screen_parser = subparsers.add_parser("screen", help="Screen workspace papers for unified modeling relevance.")
+    screen_parser = subparsers.add_parser(
+        "screen",
+        help="Screen workspace papers for a topic (or use the legacy HyFormer profile).",
+    )
     screen_parser.add_argument("workspace")
     screen_parser.add_argument("--use-llm", action="store_true")
     screen_parser.add_argument("--prompt-file", type=Path)
+    screen_parser.add_argument("--topic", default="", help="Generic screening topic; omit for the legacy HyFormer profile.")
+    screen_parser.add_argument("--keyword", action="append", default=[], help="Generic screening keyword; repeat as needed.")
 
     papercopilot_parser = subparsers.add_parser("papercopilot", help="Offline PaperCopilot dataset commands.")
     papercopilot_sub = papercopilot_parser.add_subparsers(dest="papercopilot_command", required=True)
@@ -110,8 +120,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="If an existing Zotero item has no PDF and a PDF URL can be resolved, create a new PDF-bearing item.",
     )
 
-    report_parser = subparsers.add_parser("report", help="Generate the HyFormer puzzle report for a workspace.")
+    report_parser = subparsers.add_parser(
+        "report",
+        help="Generate a generic quickscan report or the legacy HyFormer report.",
+    )
     report_parser.add_argument("workspace")
+    report_parser.add_argument("--quickscan", action="store_true", help="Generate a generic quickscan report.")
 
     reading_parser = subparsers.add_parser("reading", help="Reading protocol and queue commands.")
     reading_sub = reading_parser.add_subparsers(dest="reading_command", required=True)
@@ -132,12 +146,21 @@ def build_parser() -> argparse.ArgumentParser:
     hyformer.add_argument("--reference-limit", type=int, default=60)
     hyformer.add_argument("--use-llm", action="store_true")
 
+    add_research_parsers(subparsers)
+
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command in {"search", "enrich", "sources", "quickscan", "fetch"}:
+        try:
+            _print_json(execute_research_command(args))
+        except ValueError as exc:
+            parser.error(str(exc))
+        return 0
 
     if args.command == "doctor":
         return _doctor()
@@ -171,7 +194,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "screen":
         workspace = Workspace.create(args.workspace)
-        decisions = screen_workspace(workspace, use_llm=args.use_llm, prompt_file=args.prompt_file)
+        decisions = screen_workspace(
+            workspace,
+            use_llm=args.use_llm,
+            prompt_file=args.prompt_file,
+            topic=args.topic,
+            keywords=args.keyword,
+        )
         _print_json({"screened": len(decisions), "candidate_csv": str(workspace.candidates_dir / "screened_papers.csv")})
         return 0
 
@@ -259,7 +288,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "report":
         workspace = Workspace.create(args.workspace)
-        report_path = generate_hyformer_report(workspace)
+        report_path = generate_quickscan_report(workspace) if args.quickscan else generate_hyformer_report(workspace)
         _print_json({"report_path": str(report_path)})
         return 0
 

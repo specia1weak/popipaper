@@ -6,6 +6,12 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-workspaces/*/raw/
+workspaces/
 data/papercopilot/*.json
 reference/
+tmp/
+*.pdf
+*.tar
+/autoifs_source/
+/autoifs_*.py
+/autoifs_*.txt

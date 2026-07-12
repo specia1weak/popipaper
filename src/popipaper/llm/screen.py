@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
+from typing import Iterable
 
 from popipaper.core.config import PROMPT_ROOT, Settings
 from popipaper.core.models import Paper, ScreeningDecision
@@ -79,18 +81,31 @@ def screen_workspace(
     use_llm: bool = False,
     prompt_file: str | Path | None = None,
     min_rule_score_for_llm: int = 2,
+    topic: str = "",
+    keywords: Iterable[str] = (),
 ) -> list[ScreeningDecision]:
     papers = list(workspace.load_papers().values())
+    selected_keywords = tuple(str(value).strip() for value in keywords if str(value).strip())
+    effective_topic = topic.strip() or str(workspace.metadata.get("topic") or "").strip()
+    generic_mode = bool(topic.strip() or selected_keywords)
     decisions: list[ScreeningDecision] = []
     llm_client: LLMClient | None = None
     system_prompt = ""
     if use_llm and Settings.from_env().llm_api_key:
         llm_client = LLMClient()
-        prompt_path = Path(prompt_file) if prompt_file else PROMPT_ROOT / "unified_modeling_screen.md"
-        system_prompt = prompt_path.read_text(encoding="utf-8")
+        if prompt_file:
+            system_prompt = Path(prompt_file).read_text(encoding="utf-8")
+        elif generic_mode:
+            system_prompt = _generic_screen_prompt(effective_topic, selected_keywords)
+        else:
+            system_prompt = (PROMPT_ROOT / "unified_modeling_screen.md").read_text(encoding="utf-8")
 
     for paper in papers:
-        decision = rule_screen_paper(paper)
+        decision = (
+            generic_rule_screen_paper(paper, topic=effective_topic, keywords=selected_keywords)
+            if generic_mode
+            else rule_screen_paper(paper)
+        )
         if llm_client and decision.score >= min_rule_score_for_llm:
             try:
                 llm_decision = llm_screen_paper(paper, llm_client=llm_client, system_prompt=system_prompt)
@@ -123,8 +138,61 @@ def screen_workspace(
 
     workspace.upsert_screenings(decisions)
     workspace.write_candidate_csv()
-    workspace.log(f"Screened {len(decisions)} papers for unified feature-sequence modeling.")
+    workspace.log(
+        f"Screened {len(decisions)} papers for "
+        + (f"topic={effective_topic or ','.join(selected_keywords)}." if generic_mode else "unified feature-sequence modeling.")
+    )
     return decisions
+
+
+def generic_rule_screen_paper(
+    paper: Paper,
+    *,
+    topic: str,
+    keywords: Iterable[str] = (),
+) -> ScreeningDecision:
+    phrases = _screen_phrases(topic, keywords)
+    title = paper.title.casefold()
+    abstract = paper.abstract.casefold()
+    combined = f"{title}\n{abstract}\n{paper.venue.casefold()}"
+    phrase_matches = [phrase for phrase in phrases if phrase.casefold() in combined]
+    title_matches = [phrase for phrase in phrases if phrase.casefold() in title]
+    tokens = _topic_tokens(" ".join(phrases))
+    title_token_matches = sorted(token for token in tokens if token in title)
+    abstract_token_matches = sorted(token for token in tokens if token in abstract)
+    covered = set(title_token_matches) | set(abstract_token_matches)
+    token_coverage = len(covered) / len(tokens) if tokens else 0.0
+
+    if not paper.title:
+        score, label = 0, "unknown"
+        reason = "Missing title; metadata is insufficient for screening."
+    elif title_matches and token_coverage >= 0.75:
+        score, label = 5, "core"
+        reason = "Title directly matches the target topic and most target concepts are present in the metadata."
+    elif title_matches or (phrase_matches and token_coverage >= 0.60):
+        score, label = 4, "strong"
+        reason = "Title or abstract contains a target phrase with strong supporting keyword coverage."
+    elif token_coverage >= 0.50 or len(phrase_matches) >= 1:
+        score, label = 3, "background"
+        reason = "Metadata covers a substantial part of the target topic and is useful for follow-up screening."
+    elif covered:
+        score, label = 2, "weak"
+        reason = "Metadata contains partial target signals but does not establish direct relevance."
+    else:
+        score, label = 1, "irrelevant"
+        reason = "No target phrase or meaningful target-token coverage was found in title and abstract."
+
+    matched = _unique([*phrase_matches, *title_token_matches, *abstract_token_matches])
+    return ScreeningDecision(
+        paper_id=paper.paper_id,
+        score=score,
+        label=label,
+        category="target topic" if score >= 4 else "related background" if score == 3 else "other",
+        reason=reason,
+        evidence=_evidence(paper),
+        matched_terms=matched,
+        decision_source="generic_rules",
+    )
 
 
 def rule_screen_paper(paper: Paper) -> ScreeningDecision:
@@ -261,3 +329,55 @@ def _landmark_category(feature: list[str], sequence: list[str]) -> str:
     if sequence:
         return "sequence modeling"
     return "background"
+
+
+def _screen_phrases(topic: str, keywords: Iterable[str]) -> tuple[str, ...]:
+    phrases = [str(value).strip() for value in keywords if str(value).strip()]
+    phrases.extend(part.strip() for part in re.split(r"[,;|/]+", topic) if part.strip())
+    return tuple(_unique(phrases))
+
+
+def _topic_tokens(value: str) -> set[str]:
+    stopwords = {
+        "a", "an", "and", "for", "in", "of", "on", "or", "the", "to", "with",
+        "approach", "method", "methods", "model", "models", "system", "systems",
+        "论文", "研究", "方法", "相关", "中的", "以及", "和", "与",
+    }
+    return {
+        token
+        for token in re.findall(r"[a-z0-9][a-z0-9_-]{2,}|[\u4e00-\u9fff]{2,}", value.casefold())
+        if token not in stopwords
+    }
+
+
+def _generic_screen_prompt(topic: str, keywords: Iterable[str]) -> str:
+    keyword_text = ", ".join(keywords) or "(none supplied)"
+    return f"""You screen academic papers for a research target.
+
+Target topic: {topic or '(not supplied)'}
+Target keywords: {keyword_text}
+
+Return JSON only:
+{{
+  "score": 0,
+  "label": "core|strong|background|weak|irrelevant|unknown",
+  "category": "target topic|related background|other",
+  "reason": "short Chinese explanation",
+  "evidence": "specific title/abstract evidence",
+  "matched_terms": ["term"]
+}}
+
+Score 5 for direct target papers, 4 for strongly related papers, 3 for useful background,
+2 for partial relevance, 1 for irrelevant papers, and 0 when metadata is insufficient.
+Do not infer relevance from venue alone. Base the decision on title and abstract evidence."""
+
+
+def _unique(values: Iterable[str]) -> list[str]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for value in values:
+        normalized = str(value).strip()
+        if normalized and normalized.casefold() not in seen:
+            seen.add(normalized.casefold())
+            result.append(normalized)
+    return result

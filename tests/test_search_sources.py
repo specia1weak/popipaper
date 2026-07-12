@@ -8,7 +8,7 @@ from pathlib import Path
 from popipaper.core.models import Paper
 from popipaper.sources import PaperIdentifier, PaperMeta, SearchRequest, SearchSource, VenueYear
 from popipaper.sources.arxiv import ArxivSource
-from popipaper.sources.dblp import DblpSource
+from popipaper.sources.dblp import DblpClient, DblpSource, resolve_dblp_venue
 from popipaper.sources.enrichment import SemanticScholarEnricher
 from popipaper.sources.openalex import OpenAlexSource
 from popipaper.sources.papercopilot import PaperCopilotSource
@@ -16,6 +16,22 @@ from popipaper.sources.semantic_scholar import SemanticScholarSource
 
 
 class SearchSourceContractTests(unittest.TestCase):
+    def test_dblp_client_uses_audited_exact_venue_year_query(self) -> None:
+        client = DblpClient(polite_delay=0)
+        session = RecordingSession()
+        client.session = session
+        venue = resolve_dblp_venue("KDD")
+        self.assertIsNotNone(venue)
+
+        hits, total, capped = client.search_venue_year(venue, "2025")
+
+        self.assertEqual(hits, [])
+        self.assertEqual(total, 0)
+        self.assertFalse(capped)
+        self.assertEqual(session.params["q"], "venue:KDD$ year:2025$")
+        self.assertEqual(session.params["format"], "json")
+        self.assertEqual(session.params["c"], "0")
+
     def test_papercopilot_resolves_aliases_filters_and_reports_coverage(self) -> None:
         rows = [
             {
@@ -124,6 +140,7 @@ class SearchSourceContractTests(unittest.TestCase):
                 "https://arxiv.org/pdf/2501.00001",
             ),
         )
+        self.assertEqual(result.papers[0].primary_pdf_url, "https://arxiv.org/pdf/2501.00001")
         self.assertEqual(result.papers[0].to_paper().paper_id, "s2:s2-paper-id")
 
     def test_openalex_abstract_inverted_index_is_reconstructed(self) -> None:
@@ -152,6 +169,7 @@ class SearchSourceContractTests(unittest.TestCase):
         self.assertEqual(result.papers[0].title, "A Good KDD Paper")
         self.assertEqual(result.papers[0].abstract, "")
         self.assertEqual(result.papers[0].doi, "10.1000/kdd-paper")
+        self.assertEqual(result.papers[0].authors, ("Ada Lovelace",))
         self.assertEqual(result.papers[0].source_record_id, "conf/kdd/Author25")
         self.assertTrue(result.coverage.complete)
 
@@ -244,6 +262,23 @@ class SearchSourceContractTests(unittest.TestCase):
         self.assertEqual(results[0].match_method, "batch_doi")
         self.assertTrue(results[0].paper.abstract)
         self.assertEqual(results[1].status, "skipped")
+
+    def test_semantic_scholar_enricher_records_batch_failure_before_title_fallback(self) -> None:
+        client = FailingBatchEnrichmentClient()
+        source = PaperMeta(
+            source="dblp",
+            source_record_id="conf/kdd/Author25",
+            title="A Good KDD Paper",
+            authors=("Ada Lovelace",),
+            year="2025",
+            doi="10.1000/kdd-paper",
+        )
+
+        result = SemanticScholarEnricher(client=client).enrich_many([source])[0]
+
+        self.assertEqual(result.match_method, "title")
+        self.assertTrue(result.paper.abstract)
+        self.assertIn("batch_identifier_lookup_failed", [item.code for item in result.diagnostics])
 
 
 class FakeOpenAlexClient:
@@ -411,6 +446,31 @@ class FakeEnrichmentClient:
             source="semantic_scholar",
             raw={"paperId": "correct-s2-id"},
         )
+
+
+class RecordingSession:
+    def __init__(self) -> None:
+        self.params: dict[str, str] = {}
+
+    def get(self, url, *, params, headers, timeout):
+        self.params = dict(params)
+        return RecordingResponse()
+
+
+class RecordingResponse:
+    status_code = 200
+
+    def raise_for_status(self) -> None:
+        return None
+
+    def json(self):
+        return {"result": {"hits": {"@total": "0", "hit": []}}}
+
+
+class FailingBatchEnrichmentClient(FakeEnrichmentClient):
+    def get_papers(self, paper_ids):
+        self.batch_calls.append(list(paper_ids))
+        raise RuntimeError("temporary batch outage")
 
 
 if __name__ == "__main__":

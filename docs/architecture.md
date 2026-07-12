@@ -37,6 +37,7 @@ D:\pyprojects\popipaper\
       cli/
         __init__.py
         main.py
+        research.py
       core/
         __init__.py
         config.py
@@ -45,8 +46,13 @@ D:\pyprojects\popipaper\
         jsonio.py
       sources/
         __init__.py
+        base.py
+        catalog.py
+        coordinator.py
         papercopilot.py
+        dblp.py
         semantic_scholar.py
+        enrichment.py
         openalex.py
         arxiv.py
       llm/
@@ -55,6 +61,8 @@ D:\pyprojects\popipaper\
         screen.py
       literature/
         __init__.py
+        search_pipeline.py
+        quickscan_report.py
         citation_graph.py
         puzzle.py
         report.py
@@ -66,6 +74,10 @@ D:\pyprojects\popipaper\
     hyformer-unified-modeling/
       workspace.json
       state/
+        paper_meta.jsonl
+        source_plan.json
+        search_runs.jsonl
+        enrichment_runs.jsonl
         seed.json
         papers.jsonl
         edges.jsonl
@@ -76,6 +88,7 @@ D:\pyprojects\popipaper\
         openalex/
         arxiv/
       candidates/
+        search_results.csv
         citation_candidates.csv
         screened_papers.csv
       zotero/
@@ -102,6 +115,28 @@ D:\pyprojects\popipaper\
 ```
 
 ## CLI 表面
+
+### 文献快检
+
+```powershell
+uv run popipaper sources list
+uv run popipaper sources coverage --venue ICLR --year 2025
+uv run popipaper search map --venue ICLR --year 2025 --query recommendation
+uv run popipaper enrich map
+uv run popipaper quickscan map --venue ICLR --year 2025 --query recommendation --topic "recommendation systems"
+uv run popipaper fetch map --min-score 3
+```
+
+职责：
+
+- 所有搜索源实现统一的 `SearchSource.search(SearchRequest) -> SearchResult` 协议，并输出 `PaperMeta`。
+- 指定会议/年份时，PaperCopilot 本地数据存在即成为该 scope 的第一召回源；缺失 scope 才进入 DBLP。
+- DBLP 提供计算机领域会议书目候选，不提供摘要；Semantic Scholar 只补摘要缺失的记录。
+- OpenAlex 负责无法确认完整性的在线兜底和 OA 地址，arXiv 负责预印本元数据与直接 PDF。
+- 搜索、补全和筛选均持久化，可重复运行；Zotero 写入与 PDF 下载必须显式启用。
+
+完整的匹配阈值、覆盖语义和 workspace 文件说明见
+[`docs/search-and-quickscan.md`](search-and-quickscan.md)。
 
 ### 诊断
 

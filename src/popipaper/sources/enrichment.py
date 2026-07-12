@@ -125,19 +125,28 @@ class SemanticScholarEnricher(MetadataEnricher):
                 identifiers.append(identifier)
                 methods.append(method)
 
+        batch_error = ""
         if identifiers:
             try:
                 candidates = self.client.get_papers(identifiers)
-            except Exception:
+            except Exception as exc:
+                batch_error = str(exc)
                 candidates = [None] * len(identifiers)
-            for index, identifier, method, candidate in zip(
-                batch_indices,
-                identifiers,
-                methods,
-                candidates,
+            for position, (index, identifier, method) in enumerate(
+                zip(batch_indices, identifiers, methods)
             ):
+                candidate = candidates[position] if position < len(candidates) else None
                 paper = items[index]
                 diagnostics: list[EnrichmentDiagnostic] = []
+                if batch_error:
+                    diagnostics.append(
+                        EnrichmentDiagnostic(
+                            code="batch_identifier_lookup_failed",
+                            level="warning",
+                            message=f"Semantic Scholar batch identifier lookup failed: {batch_error}",
+                            details={"identifier": identifier},
+                        )
+                    )
                 if candidate is not None and _title_similarity(paper.title, candidate.title) >= 0.70:
                     results[index] = _result_from_candidate(
                         paper,
@@ -321,6 +330,11 @@ def _abstract_missing(value: str) -> bool:
         "no abstract",
         "no abstract available",
     }
+
+
+def needs_abstract(value: str) -> bool:
+    """Return whether an abstract should be sent to an enrichment source."""
+    return _abstract_missing(value)
 
 
 def _title_similarity(left: str, right: str) -> float:
