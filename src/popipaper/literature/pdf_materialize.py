@@ -5,6 +5,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote, urlparse
 
 import requests
 
@@ -12,6 +13,7 @@ from popipaper.core.jsonio import read_jsonl, write_csv, write_json
 from popipaper.core.models import Paper, ScreeningDecision, normalize_title, stable_hash, title_slug
 from popipaper.core.workspace import Workspace
 from popipaper.sources.base import PaperMeta
+from popipaper.sources.openalex import OpenAlexClient
 from popipaper.zotero.client import ZoteroLocalClient, resolve_pdf_url
 
 
@@ -34,10 +36,18 @@ MISSING_FIELDS = [
     "score",
     "category",
     "title",
+    "authors",
     "year",
+    "venue",
+    "doi",
+    "arxiv_id",
+    "paper_url",
+    "candidate_urls",
+    "failure_reason",
     "reason",
     "zotero_item_key",
     "pdf_url",
+    "manual_doi_url",
 ]
 
 
@@ -71,6 +81,7 @@ def materialize_workspace_pdfs(
     download: bool = True,
     force: bool = False,
     request_delay: float = 0.05,
+    openalex_client: OpenAlexClient | None = None,
 ) -> PdfMaterializeResult:
     """Copy or download selected paper PDFs into a workspace-local directory."""
 
@@ -89,6 +100,7 @@ def materialize_workspace_pdfs(
         zotero_status and zotero_status.connector_running and zotero_status.local_api_enabled
     )
     http_session = requests.Session()
+    openalex = openalex_client or OpenAlexClient(cache_dir=workspace.raw_dir / "openalex")
     candidate_urls = _workspace_pdf_candidates(workspace)
 
     manifest_rows: list[dict[str, Any]] = []
@@ -106,6 +118,7 @@ def materialize_workspace_pdfs(
             download=download,
             force=force,
             pdf_candidates=candidate_urls.get(normalize_title(paper.title), ()),
+            openalex_client=openalex,
         )
         if row["kind"] == "manifest":
             manifest_rows.append(row["data"])
@@ -113,6 +126,7 @@ def materialize_workspace_pdfs(
             missing_rows.append(row["data"])
         else:
             error_rows.append(row["data"])
+            missing_rows.append(row["missing"])
         if request_delay > 0:
             time.sleep(request_delay)
 
@@ -191,10 +205,12 @@ def _materialize_one(
     download: bool,
     force: bool,
     pdf_candidates: tuple[str, ...] = (),
+    openalex_client: OpenAlexClient | None = None,
 ) -> dict[str, Any]:
     dest = pdf_dir / _pdf_filename(paper, decision)
     pdf_urls = _unique_urls((*pdf_candidates, resolve_pdf_url(paper)))
-    pdf_url = pdf_urls[0] if pdf_urls else ""
+    openalex_urls: tuple[str, ...] = ()
+    openalex_lookup = ""
     zotero_item_key = ""
     pdf_child_key = ""
     zotero_error = ""
@@ -227,6 +243,18 @@ def _materialize_one(
         except Exception as exc:
             zotero_error = str(exc)
 
+    # Keep the fallback deliberately narrow: only exact DOI lookups for a
+    # screened paper that does not already have a plausible direct PDF URL.
+    if download and paper.doi and not _has_direct_pdf_url(pdf_urls) and openalex_client:
+        try:
+            openalex_urls = openalex_client.find_open_pdf_urls_by_doi(paper.doi)
+            openalex_lookup = "resolved" if openalex_urls else "no_open_pdf"
+            pdf_urls = _unique_urls((*openalex_urls, *pdf_urls))
+        except Exception as exc:
+            openalex_lookup = f"error: {exc}"
+
+    pdf_url = pdf_urls[0] if pdf_urls else ""
+
     if download and pdf_urls:
         attempts: list[dict[str, str]] = []
         for candidate_url in pdf_urls:
@@ -240,29 +268,38 @@ def _materialize_one(
                         zotero_item_key=zotero_item_key,
                         pdf_child_key=pdf_child_key,
                         status=status,
-                        source_kind="pdf_candidate",
+                        source_kind="openalex_doi" if candidate_url in openalex_urls else "pdf_candidate",
                         source_path=candidate_url,
                         dest=dest,
                     ),
                 }
             except Exception as exc:
                 attempts.append({"url": candidate_url, "error": str(exc)})
+        failure_reason = f"All {len(pdf_urls)} PDF candidates failed validation or download"
+        error_data = {
+            **_manual_handoff(paper, pdf_urls),
+            "paper_id": paper.paper_id,
+            "score": decision.score,
+            "category": decision.category,
+            "zotero_item_key": zotero_item_key,
+            "pdf_child_key": pdf_child_key,
+            "pdf_url": pdf_url,
+            "pdf_candidates": list(pdf_urls),
+            "zotero_error": zotero_error,
+            "openalex_lookup": openalex_lookup,
+            "attempts": attempts,
+            "error": failure_reason,
+        }
         return {
             "kind": "error",
-            "data": {
-                "paper_id": paper.paper_id,
-                "score": decision.score,
-                "category": decision.category,
-                "title": paper.title,
-                "year": paper.year,
-                "zotero_item_key": zotero_item_key,
-                "pdf_child_key": pdf_child_key,
-                "pdf_url": pdf_url,
-                "pdf_candidates": list(pdf_urls),
-                "zotero_error": zotero_error,
-                "attempts": attempts,
-                "error": f"All {len(pdf_urls)} PDF candidates failed validation or download",
-            },
+            "data": error_data,
+            "missing": _missing_row(
+                paper,
+                decision,
+                reason=failure_reason,
+                zotero_item_key=zotero_item_key,
+                pdf_urls=pdf_urls,
+            ),
         }
 
     reason = "No Zotero PDF child and no resolvable PDF URL"
@@ -270,18 +307,19 @@ def _materialize_one(
         reason = f"{reason}; Zotero lookup issue: {zotero_error}"
     elif not download and pdf_url:
         reason = "PDF URL is available but direct downloading is disabled"
+    elif openalex_lookup == "no_open_pdf":
+        reason = f"{reason}; OpenAlex DOI lookup found no open PDF"
+    elif openalex_lookup.startswith("error:"):
+        reason = f"{reason}; OpenAlex DOI lookup failed: {openalex_lookup.removeprefix('error: ')}"
     return {
         "kind": "missing",
-        "data": {
-            "paper_id": paper.paper_id,
-            "score": decision.score,
-            "category": decision.category,
-            "title": paper.title,
-            "year": paper.year,
-            "reason": reason,
-            "zotero_item_key": zotero_item_key,
-            "pdf_url": pdf_url,
-        },
+        "data": _missing_row(
+            paper,
+            decision,
+            reason=reason,
+            zotero_item_key=zotero_item_key,
+            pdf_urls=pdf_urls,
+        ),
     }
 
 
@@ -305,6 +343,60 @@ def _unique_urls(values: tuple[str, ...]) -> tuple[str, ...]:
             seen.add(text)
             result.append(text)
     return tuple(result)
+
+
+def _has_direct_pdf_url(values: tuple[str, ...]) -> bool:
+    for value in values:
+        parsed = urlparse(value)
+        host = parsed.netloc.casefold()
+        path = parsed.path.casefold()
+        if host == "doi.org":
+            continue
+        if (
+            path.endswith(".pdf")
+            or "/pdf/" in path
+            or path.endswith("/pdf")
+            or (host == "openreview.net" and path == "/attachment")
+            or ("ncbi.nlm.nih.gov" in host and "/pmc/" in path)
+        ):
+            return True
+    return False
+
+
+def _manual_handoff(paper: Paper, pdf_urls: tuple[str, ...]) -> dict[str, Any]:
+    doi = paper.doi.strip().removeprefix("https://doi.org/")
+    manual_doi_url = f"https://doi.org/{quote(doi, safe='/:;()')}" if doi else ""
+    return {
+        "title": paper.title,
+        "authors": "; ".join(paper.authors),
+        "year": paper.year,
+        "venue": paper.venue,
+        "doi": doi,
+        "arxiv_id": paper.arxiv_id,
+        "paper_url": paper.url or manual_doi_url,
+        "candidate_urls": " | ".join(pdf_urls),
+        "manual_doi_url": manual_doi_url,
+    }
+
+
+def _missing_row(
+    paper: Paper,
+    decision: ScreeningDecision,
+    *,
+    reason: str,
+    zotero_item_key: str,
+    pdf_urls: tuple[str, ...],
+) -> dict[str, Any]:
+    return {
+        **_manual_handoff(paper, pdf_urls),
+        "paper_id": paper.paper_id,
+        "score": decision.score,
+        "category": decision.category,
+        "failure_reason": reason,
+        "reason": reason,
+        "zotero_item_key": zotero_item_key,
+        "pdf_url": pdf_urls[0] if pdf_urls else "",
+    }
 
 
 def _pdf_filename(paper: Paper, decision: ScreeningDecision) -> str:

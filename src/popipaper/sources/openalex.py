@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 import requests
 
+from popipaper.core.config import Settings
 from popipaper.core.jsonio import write_json
 from popipaper.core.models import Paper, normalize_title, stable_hash
 from popipaper.sources.base import (
@@ -28,14 +29,22 @@ OPENALEX_WORKS_URL = "https://api.openalex.org/works"
 
 
 class OpenAlexClient:
-    def __init__(self, *, cache_dir: str | Path | None = None, timeout: float = 30.0) -> None:
+    def __init__(
+        self,
+        *,
+        cache_dir: str | Path | None = None,
+        timeout: float = 30.0,
+        api_key: str | None = None,
+    ) -> None:
         self.session = requests.Session()
         self.cache_dir = Path(cache_dir) if cache_dir else None
         self.timeout = timeout
+        configured_key = Settings.from_env().openalex_api_key if api_key is None else api_key
+        self.api_key = str(configured_key or "").strip()
 
     def search_title(self, title: str, *, limit: int = 5) -> list[Paper]:
         payload = self._get(
-            params={"search": title, "per-page": str(limit)},
+            params={"search": title, "per_page": str(max(1, min(limit, 100)))},
             cache_key=f"openalex-search-{title}-{limit}",
         )
         rows = payload.get("results", []) if isinstance(payload, dict) else []
@@ -54,7 +63,7 @@ class OpenAlexClient:
         limit: int = 25,
     ) -> list[Paper]:
         search_text = " ".join(part for part in (query.strip(), venue.strip()) if part)
-        params = {"per-page": str(max(1, min(limit, 200)))}
+        params = {"per_page": str(max(1, min(limit, 100)))}
         if search_text:
             params["search"] = search_text
         if year:
@@ -84,13 +93,28 @@ class OpenAlexClient:
             return None
         return Paper.from_openalex(payload, discovered_by=f"openalex_{identifier.scheme}_lookup")
 
+    def find_open_pdf_urls_by_doi(self, doi: str) -> tuple[str, ...]:
+        """Return OpenAlex-nominated open PDF URLs for one DOI.
+
+        This deliberately stays an exact, post-screening lookup rather than a
+        second literature search.  Callers remain responsible for downloading
+        and validating the response as a PDF.
+        """
+        normalized = str(doi or "").strip().removeprefix("https://doi.org/")
+        if not normalized:
+            return ()
+        paper = self.get_by_identifier(PaperIdentifier("doi", normalized))
+        if paper is None:
+            return ()
+        return _paper_meta_from_openalex(paper).ranked_pdf_urls
+
     def _get(self, *, params: dict[str, str], cache_key: str) -> dict[str, object]:
         cache_path = self._cache_path(cache_key)
         if cache_path and cache_path.exists():
             return json.loads(cache_path.read_text(encoding="utf-8"))
         response = self.session.get(
             OPENALEX_WORKS_URL,
-            params=params,
+            params=self._with_api_key(params),
             headers={"User-Agent": "popipaper/0.2"},
             timeout=self.timeout,
         )
@@ -106,14 +130,23 @@ class OpenAlexClient:
             return json.loads(cache_path.read_text(encoding="utf-8"))
         response = self.session.get(
             url,
+            params=self._with_api_key({}),
             headers={"User-Agent": "popipaper/0.2"},
             timeout=self.timeout,
         )
+        if response.status_code == 404:
+            return {}
         response.raise_for_status()
         payload = response.json()
         if cache_path:
             write_json(cache_path, payload)
         return payload
+
+    def _with_api_key(self, params: dict[str, str]) -> dict[str, str]:
+        result = dict(params)
+        if self.api_key:
+            result["api_key"] = self.api_key
+        return result
 
     def _cache_path(self, cache_key: str) -> Path | None:
         if not self.cache_dir:

@@ -4,18 +4,28 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from popipaper.core.models import Paper
 from popipaper.sources import PaperIdentifier, PaperMeta, SearchRequest, SearchSource, VenueYear
 from popipaper.sources.arxiv import ArxivSource
 from popipaper.sources.dblp import DblpClient, DblpSource, resolve_dblp_venue
 from popipaper.sources.enrichment import SemanticScholarEnricher
-from popipaper.sources.openalex import OpenAlexSource
+from popipaper.sources.openalex import OpenAlexClient, OpenAlexSource
 from popipaper.sources.papercopilot import PaperCopilotSource
 from popipaper.sources.semantic_scholar import SemanticScholarSource
 
 
 class SearchSourceContractTests(unittest.TestCase):
+    def test_openalex_client_reads_api_key_from_environment(self) -> None:
+        with patch.dict("os.environ", {"POPIPAPER_OPENALEX_API_KEY": "test-key"}):
+            client = OpenAlexClient()
+
+        self.assertEqual(
+            client._with_api_key({"search": "retrieval"}),
+            {"search": "retrieval", "api_key": "test-key"},
+        )
+
     def test_dblp_client_uses_audited_exact_venue_year_query(self) -> None:
         client = DblpClient(polite_delay=0)
         session = RecordingSession()

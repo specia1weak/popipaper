@@ -129,7 +129,11 @@ metadata-only items are re-imported instead of modified in place, see
 To place selected PDFs directly under a workspace, run `fetch` or `papers materialize`.
 It first tries to copy Zotero PDF attachments, then tries every ranked PDF candidate
 retained in `state/paper_meta.jsonl`. Each HTTP response is validated as a PDF;
-an invalid landing page falls through to the next candidate. It writes:
+an invalid landing page falls through to the next candidate. If a screened paper
+still has no plausible direct PDF but does have a DOI, PopiPaper performs one exact
+OpenAlex lookup for open-access PDF locations. Remaining failures are recorded with
+DOI and manual-download links rather than triggering additional resolver services.
+It writes:
 
 ```text
 workspaces/<workspace>/papers/pdfs/
@@ -161,9 +165,14 @@ Useful variables:
 
 ```dotenv
 POPIPAPER_S2_API_KEY=...
+POPIPAPER_OPENALEX_API_KEY=...
 POPIPAPER_LLM_API_KEY=...
 POPIPAPER_LLM_BASE_URL=https://api.deepseek.com/v1
 POPIPAPER_LLM_MODEL=deepseek-chat
 ```
 
-No API key is required for the rule-based HyFormer workflow, but a Semantic Scholar key improves citation coverage and rate limits.
+Create a free OpenAlex key at <https://openalex.org/settings/api>. PopiPaper uses it
+for OpenAlex metadata and exact DOI lookups; the key is never written into workspace
+state or cache files. The official `OPENALEX_API_KEY` environment variable is also
+accepted. No API key is required for the rule-based HyFormer workflow, but API keys
+improve Semantic Scholar and OpenAlex coverage and rate limits.

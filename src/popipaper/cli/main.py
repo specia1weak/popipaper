@@ -332,6 +332,7 @@ def _doctor() -> int:
         "env_file": str(env.path) if env.path else "",
         "env_file_exists": env.exists,
         "semantic_scholar_api_key": mask_secret(settings.semantic_scholar_api_key),
+        "openalex_api_key": mask_secret(settings.openalex_api_key),
         "llm_api_key": mask_secret(settings.llm_api_key),
         "llm_base_url": settings.llm_base_url,
         "llm_model": settings.llm_model,

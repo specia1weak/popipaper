@@ -25,6 +25,7 @@ class EnvStatus:
 @dataclass(frozen=True)
 class Settings:
     semantic_scholar_api_key: str | None
+    openalex_api_key: str | None
     llm_api_key: str | None
     llm_base_url: str
     llm_model: str
@@ -34,6 +35,7 @@ class Settings:
         ensure_environment_loaded()
         return cls(
             semantic_scholar_api_key=os.getenv("POPIPAPER_S2_API_KEY"),
+            openalex_api_key=os.getenv("POPIPAPER_OPENALEX_API_KEY") or os.getenv("OPENALEX_API_KEY"),
             llm_api_key=os.getenv("POPIPAPER_LLM_API_KEY") or os.getenv("OPENAI_API_KEY"),
             llm_base_url=os.getenv("POPIPAPER_LLM_BASE_URL", "https://api.deepseek.com/v1"),
             llm_model=os.getenv("POPIPAPER_LLM_MODEL", "deepseek-chat"),
