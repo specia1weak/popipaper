@@ -171,12 +171,12 @@ def generate_hyformer_report(workspace: Workspace) -> Path:
             "",
             "## 9. 产物索引",
             "",
-            f"- `state/seed.json`: seed 元数据",
-            f"- `state/papers.jsonl`: 全部论文节点",
-            f"- `state/edges.jsonl`: 引用和 topic-anchor 边",
-            f"- `state/screening.jsonl`: 筛选结果",
-            f"- `candidates/screened_papers.csv`: 可人工排序检查的候选表",
-            f"- `state/run_log.md`: API 调用和降级日志",
+            "- `state/seed.json`: seed 元数据",
+            "- `state/papers.jsonl`: 全部论文节点",
+            "- `state/edges.jsonl`: 引用和 topic-anchor 边",
+            "- `state/screening.jsonl`: 筛选结果",
+            "- `candidates/screened_papers.csv`: 可人工排序检查的候选表",
+            "- `state/run_log.md`: API 调用和降级日志",
             "",
         ]
     )

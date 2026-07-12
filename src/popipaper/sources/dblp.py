@@ -22,6 +22,7 @@ from popipaper.sources.base import (
     SourceCapabilities,
     VenueYear,
 )
+from popipaper.sources.targets import SearchPolicy, SearchTarget, SourceQuery, SourceSearchPlan
 
 
 DBLP_PUBLICATION_API = "https://dblp.org/search/publ/api"
@@ -199,6 +200,56 @@ class DblpSource(SearchSource):
             exhaustive_venue_coverage=False,
             provides_abstracts=False,
             provides_pdf_candidates=False,
+        )
+
+    def plan(self, target: SearchTarget, policy: SearchPolicy) -> SourceSearchPlan:
+        supported: list[VenueYear] = []
+        missing: list[VenueYear] = []
+        diagnostics: list[SearchDiagnostic] = []
+        queries: list[SourceQuery] = []
+        for scope in target.scopes:
+            venue = resolve_dblp_venue(scope.venue)
+            if venue is None:
+                missing.append(scope)
+                diagnostics.append(
+                    SearchDiagnostic(
+                        code="venue_unsupported",
+                        level="warning",
+                        scope=scope,
+                        message=f"No audited DBLP venue mapping is configured for: {scope.venue}",
+                    )
+                )
+                continue
+            supported.append(scope)
+            query_text = f"venue:{venue.query_term}$ year:{scope.year}$"
+            queries.append(
+                SourceQuery(
+                    query_id="dblp-" + stable_hash(query_text, length=12),
+                    source=self.name,
+                    kind="venue_bibliography",
+                    query_text=query_text,
+                    filters={"key_prefix": venue.key_prefix, "publication_type": "Conference and Workshop Papers"},
+                    expected_scopes=(scope,),
+                    coverage_intent="exhaustive_with_1000_hit_cap",
+                    page_size=min(policy.page_size, DBLP_MAX_SEARCH_HITS),
+                    max_results=policy.max_results_per_source,
+                    target_version=target.version,
+                )
+            )
+        return SourceSearchPlan(
+            source=self.name,
+            target_id=target.target_id,
+            target_version=target.version,
+            target_hash=target.content_hash,
+            request=target.to_request(policy),
+            queries=tuple(queries),
+            expected_coverage=SearchCoverage(
+                requested_scopes=target.scopes,
+                covered_scopes=tuple(supported),
+                missing_scopes=tuple(missing),
+                complete=False,
+            ),
+            diagnostics=tuple(diagnostics),
         )
 
     def search(self, request: SearchRequest) -> SearchResult:

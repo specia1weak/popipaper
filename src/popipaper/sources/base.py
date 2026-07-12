@@ -2,10 +2,13 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Any, Iterable, Mapping
+from typing import TYPE_CHECKING, Any, Iterable, Mapping
 from urllib.parse import urlparse
 
 from popipaper.core.models import Paper, stable_paper_id
+
+if TYPE_CHECKING:
+    from popipaper.sources.targets import SearchPolicy, SearchTarget, SourceSearchPlan
 
 
 @dataclass(frozen=True, order=True)
@@ -288,6 +291,33 @@ class SearchSource(ABC):
     @abstractmethod
     def search(self, request: SearchRequest) -> SearchResult:
         raise NotImplementedError
+
+    def plan(self, target: "SearchTarget", policy: "SearchPolicy") -> "SourceSearchPlan":
+        """Compile a semantic target into an inspectable source execution plan.
+
+        Adapters with structured query languages can override this method.  The
+        default keeps existing sources compatible while routing execution
+        through the same plan contract.
+        """
+        from popipaper.sources.targets import SourceSearchPlan, default_source_query
+
+        request = target.to_request(policy)
+        return SourceSearchPlan(
+            source=self.name,
+            target_id=target.target_id,
+            target_version=target.version,
+            target_hash=target.content_hash,
+            request=request,
+            queries=(default_source_query(self.name, target, policy),),
+            expected_coverage=SearchCoverage(
+                requested_scopes=target.scopes,
+                complete=False,
+            ),
+        )
+
+    def execute(self, plan: "SourceSearchPlan") -> SearchResult:
+        """Execute a previously compiled plan using the legacy adapter hook."""
+        return self.search(plan.request)
 
 
 def _string_tuple(values: Iterable[Any]) -> tuple[str, ...]:

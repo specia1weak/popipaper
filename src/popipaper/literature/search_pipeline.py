@@ -4,7 +4,7 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, Iterable
 
-from popipaper.core.jsonio import read_jsonl, write_csv, write_json, write_jsonl
+from popipaper.core.jsonio import read_json, read_jsonl, write_csv, write_json, write_jsonl
 from popipaper.core.models import now_iso, stable_hash
 from popipaper.core.workspace import Workspace
 from popipaper.sources.arxiv import ArxivClient, ArxivSource
@@ -16,6 +16,7 @@ from popipaper.sources.enrichment import EnrichmentResult, SemanticScholarEnrich
 from popipaper.sources.openalex import OpenAlexClient, OpenAlexSource
 from popipaper.sources.papercopilot import PaperCopilotSource
 from popipaper.sources.semantic_scholar import SemanticScholarClient, SemanticScholarSource
+from popipaper.sources.targets import ResearchObjective, SearchPolicy, SearchTarget
 
 
 SEARCH_RESULT_FIELDS = [
@@ -49,6 +50,9 @@ class WorkspaceSearchResult:
     paper_meta_path: Path
     search_csv_path: Path
     source_plan_path: Path
+    research_objective_path: Path
+    search_target_path: Path
+    search_policy_path: Path
 
 
 @dataclass(frozen=True)
@@ -85,10 +89,33 @@ def run_workspace_search(
     request: SearchRequest,
     *,
     source_names: Iterable[str] = ("auto",),
+    target: SearchTarget | None = None,
+    policy: SearchPolicy | None = None,
+    objective: ResearchObjective | None = None,
 ) -> WorkspaceSearchResult:
     workspace.ensure()
+    target = target or SearchTarget.from_request(
+        request,
+        target_id=workspace.name,
+        research_question=str(workspace.metadata.get("topic") or request.query or request.title),
+    )
+    policy = policy or SearchPolicy.from_request(request, source_names=source_names)
+    objective = objective or ResearchObjective(
+        objective_id=target.target_id,
+        name=target.topic or target.research_question or workspace.name,
+        research_question=target.research_question or target.topic,
+        search_target=target,
+    )
+    write_json(workspace.research_objective_path, asdict(objective))
+    write_json(workspace.search_target_path, asdict(target))
+    write_json(workspace.search_policy_path, asdict(policy))
     coordinator = build_search_coordinator(workspace)
-    result = coordinator.search(request, source_names=source_names)
+    result = coordinator.search(
+        request,
+        source_names=source_names,
+        target=target,
+        policy=policy,
+    )
     catalog = load_paper_meta_catalog(workspace)
     catalog.upsert_many(result.papers)
     save_paper_meta_catalog(workspace, catalog)
@@ -113,6 +140,9 @@ def run_workspace_search(
         paper_meta_path=workspace.paper_meta_path,
         search_csv_path=search_csv_path,
         source_plan_path=workspace.source_plan_path,
+        research_objective_path=workspace.research_objective_path,
+        search_target_path=workspace.search_target_path,
+        search_policy_path=workspace.search_policy_path,
     )
 
 
@@ -192,6 +222,21 @@ def load_paper_meta_catalog(workspace: Workspace) -> PaperMetaCatalog:
     return PaperMetaCatalog(legacy)
 
 
+def load_search_target(workspace: Workspace) -> SearchTarget | None:
+    data = read_json(workspace.search_target_path, default=None)
+    return SearchTarget.from_dict(data) if isinstance(data, dict) else None
+
+
+def load_search_policy(workspace: Workspace) -> SearchPolicy | None:
+    data = read_json(workspace.search_policy_path, default=None)
+    return SearchPolicy.from_dict(data) if isinstance(data, dict) else None
+
+
+def load_research_objective(workspace: Workspace) -> ResearchObjective | None:
+    data = read_json(workspace.research_objective_path, default=None)
+    return ResearchObjective.from_dict(data) if isinstance(data, dict) else None
+
+
 def save_paper_meta_catalog(workspace: Workspace, catalog: PaperMetaCatalog) -> Path:
     write_jsonl(workspace.paper_meta_path, [asdict(paper) for paper in catalog.sorted_papers()])
     return workspace.paper_meta_path
@@ -236,6 +281,9 @@ def _search_run_record(
         "run_id": run_id,
         "created_at": now_iso(),
         "routing_mode": result.routing_mode,
+        "search_target": asdict(result.search_target) if result.search_target else None,
+        "search_target_hash": result.search_target.content_hash if result.search_target else "",
+        "search_policy": asdict(result.search_policy) if result.search_policy else None,
         "request": asdict(result.request),
         "found_count": len(result.papers),
         "catalog_count": catalog_count,
@@ -249,6 +297,7 @@ def _search_run_record(
                 "truncated": execution.result.truncated,
                 "coverage": asdict(execution.result.coverage),
                 "diagnostics": [asdict(item) for item in execution.result.diagnostics],
+                "plan": asdict(execution.plan) if execution.plan else None,
             }
             for execution in result.executions
         ],

@@ -155,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    if args.command in {"search", "enrich", "sources", "quickscan", "fetch"}:
+    if args.command in {"search", "enrich", "sources", "plan", "target", "quickscan", "fetch"}:
         try:
             _print_json(execute_research_command(args))
         except ValueError as exc:

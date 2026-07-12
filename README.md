@@ -48,6 +48,29 @@ and `reports/quickscan_report.md`. It does not modify Zotero or download PDFs un
 See [docs/search-and-quickscan.md](docs/search-and-quickscan.md) for source guarantees,
 DBLP/Semantic Scholar matching rules, resumable artifacts, and failure semantics.
 
+Search and screening intent can also be stored as versioned target objects.
+Preview the source-specific queries without calling paper APIs:
+
+```powershell
+uv run popipaper plan generative-rec `
+  --source arxiv `
+  --query "generative recommendation" `
+  --include-concept "semantic ID" `
+  --arxiv-category cs.IR `
+  --submitted-year 2025 `
+  --limit 100
+
+uv run popipaper target apply generative-rec `
+  --file docs/target-bundle.example.json
+
+uv run popipaper quickscan generative-rec `
+  --target-file docs/target-bundle.example.json
+```
+
+See [docs/target-driven-search.md](docs/target-driven-search.md) for the
+`ResearchObjective`, `SearchTarget`, `SearchPolicy`, `SourceSearchPlan`, and
+`ScreeningTarget` contracts.
+
 The first acceptance workflow is:
 
 ```powershell

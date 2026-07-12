@@ -101,6 +101,30 @@ class Workspace:
         return self.state_dir / "enrichment_runs.jsonl"
 
     @property
+    def research_objective_path(self) -> Path:
+        return self.state_dir / "research_objective.json"
+
+    @property
+    def search_target_path(self) -> Path:
+        return self.state_dir / "search_target.json"
+
+    @property
+    def search_policy_path(self) -> Path:
+        return self.state_dir / "search_policy.json"
+
+    @property
+    def screening_target_path(self) -> Path:
+        return self.state_dir / "screening_target.json"
+
+    @property
+    def screening_runs_path(self) -> Path:
+        return self.state_dir / "screening_runs.jsonl"
+
+    @property
+    def prompt_runs_path(self) -> Path:
+        return self.state_dir / "prompt_runs.jsonl"
+
+    @property
     def edges_path(self) -> Path:
         return self.state_dir / "edges.jsonl"
 
@@ -201,6 +225,10 @@ class Workspace:
                     "score": decision.score if decision else "",
                     "label": decision.label if decision else "",
                     "category": decision.category if decision else "",
+                    "included": decision.included if decision and decision.included is not None else "",
+                    "target_id": decision.target_id if decision else "",
+                    "target_version": decision.target_version if decision else "",
+                    "target_hash": decision.target_hash if decision else "",
                     "title": paper.title,
                     "authors": "; ".join(paper.authors),
                     "year": paper.year,
@@ -225,6 +253,10 @@ class Workspace:
                 "score",
                 "label",
                 "category",
+                "included",
+                "target_id",
+                "target_version",
+                "target_hash",
                 "title",
                 "authors",
                 "year",
@@ -255,6 +287,11 @@ class Workspace:
             "paper_meta_count": len(read_jsonl(self.paper_meta_path)),
             "search_run_count": len(read_jsonl(self.search_runs_path)),
             "enrichment_run_count": len(read_jsonl(self.enrichment_runs_path)),
+            "screening_run_count": len(read_jsonl(self.screening_runs_path)),
+            "prompt_run_count": len(read_jsonl(self.prompt_runs_path)),
+            "research_objective_exists": self.research_objective_path.exists(),
+            "search_target_exists": self.search_target_path.exists(),
+            "screening_target_exists": self.screening_target_path.exists(),
             "edge_count": len(self.load_edges()),
             "screening_count": len(self.load_screenings()),
             "report_exists": report_path.exists(),

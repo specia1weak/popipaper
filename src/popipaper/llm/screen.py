@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import re
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Iterable
 
 from popipaper.core.config import PROMPT_ROOT, Settings
-from popipaper.core.models import Paper, ScreeningDecision
+from popipaper.core.jsonio import read_json, read_jsonl, write_json, write_jsonl
+from popipaper.core.models import Paper, ScreeningDecision, now_iso, stable_hash
 from popipaper.core.workspace import Workspace
 from popipaper.llm.client import LLMClient
+from popipaper.sources.targets import PromptSpec, ScreeningTarget, render_screening_prompt
 
 
 UNIFIED_TERMS = [
@@ -83,33 +86,81 @@ def screen_workspace(
     min_rule_score_for_llm: int = 2,
     topic: str = "",
     keywords: Iterable[str] = (),
+    target: ScreeningTarget | None = None,
 ) -> list[ScreeningDecision]:
     papers = list(workspace.load_papers().values())
     selected_keywords = tuple(str(value).strip() for value in keywords if str(value).strip())
-    effective_topic = topic.strip() or str(workspace.metadata.get("topic") or "").strip()
-    generic_mode = bool(topic.strip() or selected_keywords)
+    if target is None and not topic.strip() and not selected_keywords:
+        stored_target = read_json(workspace.screening_target_path, default=None)
+        if isinstance(stored_target, dict):
+            target = ScreeningTarget.from_dict(stored_target)
+    effective_topic = (target.topic if target else topic).strip() or str(workspace.metadata.get("topic") or "").strip()
+    generic_mode = bool(target or topic.strip() or selected_keywords)
+    if target is None and generic_mode:
+        target = ScreeningTarget.from_topic(
+            effective_topic,
+            keywords=selected_keywords,
+            target_id=workspace.name,
+        )
+    if target is not None:
+        write_json(workspace.screening_target_path, asdict(target))
     decisions: list[ScreeningDecision] = []
     llm_client: LLMClient | None = None
     system_prompt = ""
-    if use_llm and Settings.from_env().llm_api_key:
+    prompt_spec: PromptSpec | None = None
+    settings = Settings.from_env()
+    if use_llm and settings.llm_api_key:
         llm_client = LLMClient()
         if prompt_file:
             system_prompt = Path(prompt_file).read_text(encoding="utf-8")
+            prompt_spec = PromptSpec(
+                template_id="custom-file",
+                template_version="1",
+                system_prompt=system_prompt,
+                response_schema={},
+                target_id=target.target_id if target else "legacy-hyformer",
+                target_version=target.version if target else 1,
+                prompt_hash=stable_hash(system_prompt, length=16),
+            )
+        elif target is not None:
+            prompt_spec = render_screening_prompt(target)
+            system_prompt = prompt_spec.system_prompt
         elif generic_mode:
             system_prompt = _generic_screen_prompt(effective_topic, selected_keywords)
         else:
             system_prompt = (PROMPT_ROOT / "unified_modeling_screen.md").read_text(encoding="utf-8")
+        if prompt_spec is None:
+            prompt_spec = PromptSpec(
+                template_id="legacy-hyformer",
+                template_version="1",
+                system_prompt=system_prompt,
+                response_schema={},
+                target_id=target.target_id if target else "legacy-hyformer",
+                target_version=target.version if target else 1,
+                prompt_hash=stable_hash(system_prompt, length=16),
+            )
 
     for paper in papers:
         decision = (
-            generic_rule_screen_paper(paper, topic=effective_topic, keywords=selected_keywords)
+            target_rule_screen_paper(paper, target)
+            if target is not None
+            else generic_rule_screen_paper(paper, topic=effective_topic, keywords=selected_keywords)
             if generic_mode
             else rule_screen_paper(paper)
         )
         if llm_client and decision.score >= min_rule_score_for_llm:
             try:
-                llm_decision = llm_screen_paper(paper, llm_client=llm_client, system_prompt=system_prompt)
-                if llm_decision.score >= decision.score:
+                llm_decision = llm_screen_paper(
+                    paper,
+                    llm_client=llm_client,
+                    system_prompt=system_prompt,
+                    target=target,
+                    prompt_spec=prompt_spec,
+                    model=settings.llm_model,
+                )
+                if target is not None and (llm_decision.included is not None or llm_decision.criteria):
+                    decision = replace(llm_decision, decision_source="rules+llm")
+                elif llm_decision.score >= decision.score:
                     decision = llm_decision
                 else:
                     decision = ScreeningDecision(
@@ -121,6 +172,13 @@ def screen_workspace(
                         evidence=decision.evidence,
                         matched_terms=decision.matched_terms,
                         decision_source="rules+llm",
+                        target_id=decision.target_id,
+                        target_version=decision.target_version,
+                        target_hash=decision.target_hash,
+                        included=decision.included,
+                        criteria=decision.criteria,
+                        model=settings.llm_model,
+                        prompt_hash=prompt_spec.prompt_hash if prompt_spec else "",
                     )
             except Exception as exc:
                 decision = ScreeningDecision(
@@ -133,16 +191,124 @@ def screen_workspace(
                     matched_terms=decision.matched_terms,
                     decision_source="rules",
                     llm_error=str(exc),
+                    target_id=decision.target_id,
+                    target_version=decision.target_version,
+                    target_hash=decision.target_hash,
+                    included=decision.included,
+                    criteria=decision.criteria,
+                    model=settings.llm_model,
+                    prompt_hash=prompt_spec.prompt_hash if prompt_spec else "",
                 )
         decisions.append(decision)
 
     workspace.upsert_screenings(decisions)
     workspace.write_candidate_csv()
+    run_record = {
+        "run_id": f"screen-{now_iso().replace(':', '')}-{stable_hash(str(len(decisions)), length=8)}",
+        "created_at": now_iso(),
+        "target_id": target.target_id if target else "legacy-hyformer",
+        "target_version": target.version if target else 1,
+        "target_hash": target.content_hash if target else "",
+        "paper_count": len(papers),
+        "decision_count": len(decisions),
+        "decision_sources": _decision_source_counts(decisions),
+        "use_llm": bool(llm_client),
+        "model": settings.llm_model if llm_client else "",
+        "prompt_hash": prompt_spec.prompt_hash if prompt_spec else "",
+        "decisions": [asdict(decision) for decision in decisions],
+    }
+    screening_runs = read_jsonl(workspace.screening_runs_path)
+    screening_runs.append(run_record)
+    write_jsonl(workspace.screening_runs_path, screening_runs)
+    if prompt_spec is not None:
+        prompt_runs = read_jsonl(workspace.prompt_runs_path)
+        prompt_runs.append(
+            {
+                "created_at": now_iso(),
+                "template_id": prompt_spec.template_id,
+                "template_version": prompt_spec.template_version,
+                "target_id": prompt_spec.target_id,
+                "target_version": prompt_spec.target_version,
+                "prompt_hash": prompt_spec.prompt_hash,
+                "model": settings.llm_model,
+            }
+        )
+        write_jsonl(workspace.prompt_runs_path, prompt_runs)
     workspace.log(
         f"Screened {len(decisions)} papers for "
         + (f"topic={effective_topic or ','.join(selected_keywords)}." if generic_mode else "unified feature-sequence modeling.")
     )
     return decisions
+
+
+def target_rule_screen_paper(paper: Paper, target: ScreeningTarget) -> ScreeningDecision:
+    base = generic_rule_screen_paper(
+        paper,
+        topic=target.topic,
+        keywords=target.positive_signals,
+    )
+    text = f"{paper.title}\n{paper.abstract}".casefold()
+    criteria: list[dict[str, object]] = []
+    required_unknown = False
+    for criterion in target.inclusion_criteria:
+        signals = criterion.positive_signals
+        matches = [signal for signal in signals if signal.casefold() in text]
+        matched = bool(matches) if signals else None
+        if criterion.required and matched is not True:
+            required_unknown = True
+        criteria.append(
+            {
+                "criterion_id": criterion.criterion_id,
+                "matched": matched,
+                "confidence": 0.75 if matched else 0.0 if matched is False else 0.25,
+                "evidence": "; ".join(matches),
+                "reason": "Matched configured signals." if matches else "No configured signal was found in metadata.",
+            }
+        )
+
+    exclusions: list[str] = []
+    for criterion in target.exclusion_criteria:
+        signals = criterion.negative_signals or criterion.positive_signals
+        matches = [signal for signal in signals if signal.casefold() in text]
+        matched = bool(matches) if signals else None
+        if matched:
+            exclusions.append(criterion.label)
+        criteria.append(
+            {
+                "criterion_id": criterion.criterion_id,
+                "matched": matched,
+                "confidence": 0.8 if matched else 0.0 if matched is False else 0.25,
+                "evidence": "; ".join(matches),
+                "reason": "Matched an exclusion signal." if matches else "No exclusion signal was found in metadata.",
+            }
+        )
+
+    if exclusions:
+        base = replace(
+            base,
+            score=min(base.score, 2),
+            label="weak" if base.score else "unknown",
+            reason=base.reason + " Matched exclusion criteria: " + ", ".join(exclusions) + ".",
+        )
+    included: bool | None
+    if not paper.abstract:
+        included = None
+    elif exclusions:
+        included = False
+    elif base.score >= 4 and not required_unknown:
+        included = True
+    elif base.score <= 1:
+        included = False
+    else:
+        included = None
+    return replace(
+        base,
+        target_id=target.target_id,
+        target_version=target.version,
+        target_hash=target.content_hash,
+        included=included,
+        criteria=criteria,
+    )
 
 
 def generic_rule_screen_paper(
@@ -276,7 +442,15 @@ def rule_screen_paper(paper: Paper) -> ScreeningDecision:
     )
 
 
-def llm_screen_paper(paper: Paper, *, llm_client: LLMClient, system_prompt: str) -> ScreeningDecision:
+def llm_screen_paper(
+    paper: Paper,
+    *,
+    llm_client: LLMClient,
+    system_prompt: str,
+    target: ScreeningTarget | None = None,
+    prompt_spec: PromptSpec | None = None,
+    model: str = "",
+) -> ScreeningDecision:
     abstract = paper.abstract[:5000] if paper.abstract else ""
     user_prompt = "\n".join(
         [
@@ -293,6 +467,8 @@ def llm_screen_paper(paper: Paper, *, llm_client: LLMClient, system_prompt: str)
         score = int(data.get("score", 0))
     except (TypeError, ValueError):
         score = 0
+    criteria = [dict(item) for item in data.get("criteria") or () if isinstance(item, dict)]
+    included_value = data.get("included")
     return ScreeningDecision(
         paper_id=paper.paper_id,
         score=max(0, min(5, score)),
@@ -302,6 +478,13 @@ def llm_screen_paper(paper: Paper, *, llm_client: LLMClient, system_prompt: str)
         evidence=str(data.get("evidence") or ""),
         matched_terms=[str(item) for item in data.get("matched_terms", [])] if isinstance(data.get("matched_terms"), list) else [],
         decision_source="llm",
+        target_id=target.target_id if target else "",
+        target_version=target.version if target else 1,
+        target_hash=target.content_hash if target else "",
+        included=included_value if isinstance(included_value, bool) else None,
+        criteria=criteria,
+        model=model,
+        prompt_hash=prompt_spec.prompt_hash if prompt_spec else "",
     )
 
 
@@ -351,25 +534,15 @@ def _topic_tokens(value: str) -> set[str]:
 
 
 def _generic_screen_prompt(topic: str, keywords: Iterable[str]) -> str:
-    keyword_text = ", ".join(keywords) or "(none supplied)"
-    return f"""You screen academic papers for a research target.
+    target = ScreeningTarget.from_topic(topic, keywords=keywords)
+    return render_screening_prompt(target).system_prompt
 
-Target topic: {topic or '(not supplied)'}
-Target keywords: {keyword_text}
 
-Return JSON only:
-{{
-  "score": 0,
-  "label": "core|strong|background|weak|irrelevant|unknown",
-  "category": "target topic|related background|other",
-  "reason": "short Chinese explanation",
-  "evidence": "specific title/abstract evidence",
-  "matched_terms": ["term"]
-}}
-
-Score 5 for direct target papers, 4 for strongly related papers, 3 for useful background,
-2 for partial relevance, 1 for irrelevant papers, and 0 when metadata is insufficient.
-Do not infer relevance from venue alone. Base the decision on title and abstract evidence."""
+def _decision_source_counts(decisions: Iterable[ScreeningDecision]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for decision in decisions:
+        counts[decision.decision_source] = counts.get(decision.decision_source, 0) + 1
+    return counts
 
 
 def _unique(values: Iterable[str]) -> list[str]:

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from popipaper.core.jsonio import read_json
-from popipaper.core.models import Paper, ScreeningDecision, now_iso
+from popipaper.core.models import Paper, now_iso
 from popipaper.core.workspace import Workspace
 
 
@@ -21,6 +21,9 @@ def generate_quickscan_report(workspace: Workspace, *, limit: int = 50) -> Path:
         key=lambda item: (-item[1].score, item[0].year, item[0].title),
     )
     source_plan = read_json(workspace.source_plan_path, default={}) or {}
+    objective = read_json(workspace.research_objective_path, default={}) or {}
+    search_target = read_json(workspace.search_target_path, default={}) or {}
+    screening_target = read_json(workspace.screening_target_path, default={}) or {}
     score_counts = Counter(decision.score for _, decision in ranked)
     source_counts = Counter(
         source
@@ -40,6 +43,10 @@ def generate_quickscan_report(workspace: Workspace, *, limit: int = 50) -> Path:
         f"- Screened: {len(ranked)}",
         f"- Score distribution: {_counter_text(score_counts)}",
         f"- Source lineage: {_counter_text(source_counts)}",
+        "",
+        "## Research Targets",
+        "",
+        *_target_lines(objective, search_target, screening_target),
         "",
         "## Source Coverage",
         "",
@@ -113,11 +120,31 @@ def _source_plan_lines(plan: dict[str, Any]) -> list[str]:
     for source in plan.get("sources") or []:
         diagnostics = source.get("diagnostics") or []
         warnings = [item.get("code") for item in diagnostics if item.get("level") in {"warning", "error"}]
+        source_plan = source.get("plan") or {}
         lines.append(
             f"- `{source.get('source')}`: papers={source.get('paper_count', 0)}, "
             f"coverage={_coverage_label(source)}, "
+            f"planned_queries={len(source_plan.get('queries') or [])}, "
             f"diagnostics={', '.join(str(item) for item in warnings) or '-'}"
         )
+    return lines
+
+
+def _target_lines(
+    objective: dict[str, Any],
+    search_target: dict[str, Any],
+    screening_target: dict[str, Any],
+) -> list[str]:
+    if not any((objective, search_target, screening_target)):
+        return ["- No versioned target has been recorded."]
+    lines = [
+        f"- Objective: `{objective.get('objective_id') or '-'}` v{objective.get('version') or 1}",
+        f"- Research question: {objective.get('research_question') or '-'}",
+        f"- Search target: `{search_target.get('target_id') or '-'}` v{search_target.get('version') or 1}",
+        f"- Screening target: `{screening_target.get('target_id') or '-'}` v{screening_target.get('version') or 1}",
+        f"- Inclusion criteria: {len(screening_target.get('inclusion_criteria') or [])}",
+        f"- Exclusion criteria: {len(screening_target.get('exclusion_criteria') or [])}",
+    ]
     return lines
 
 

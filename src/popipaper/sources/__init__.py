@@ -11,6 +11,17 @@ from popipaper.sources.base import (
     SourceCapabilities,
     VenueYear,
 )
+from popipaper.sources.targets import (
+    ConceptGroup,
+    PromptSpec,
+    ResearchObjective,
+    ScreeningCriterion,
+    ScreeningTarget,
+    SearchPolicy,
+    SearchTarget,
+    SourceQuery,
+    SourceSearchPlan,
+)
 
 __all__ = [
     "PaperIdentifier",
@@ -22,4 +33,13 @@ __all__ = [
     "SearchSource",
     "SourceCapabilities",
     "VenueYear",
+    "ConceptGroup",
+    "PromptSpec",
+    "ResearchObjective",
+    "ScreeningCriterion",
+    "ScreeningTarget",
+    "SearchPolicy",
+    "SearchTarget",
+    "SourceQuery",
+    "SourceSearchPlan",
 ]

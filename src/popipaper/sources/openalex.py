@@ -21,6 +21,7 @@ from popipaper.sources.base import (
     SourceCapabilities,
     VenueYear,
 )
+from popipaper.sources.targets import SearchPolicy, SearchTarget, SourceQuery, SourceSearchPlan
 
 
 OPENALEX_WORKS_URL = "https://api.openalex.org/works"
@@ -146,6 +147,57 @@ class OpenAlexSource(SearchSource):
             exhaustive_venue_coverage=False,
             provides_abstracts=True,
             provides_pdf_candidates=True,
+        )
+
+    def plan(self, target: SearchTarget, policy: SearchPolicy) -> SourceSearchPlan:
+        request = target.to_request(policy)
+        query_text = request.title or " ".join(request.search_terms)
+        queries: list[SourceQuery] = []
+        for identifier in request.identifiers:
+            queries.append(
+                SourceQuery(
+                    query_id="openalex-" + stable_hash(f"{identifier.scheme}:{identifier.value}", length=12),
+                    source=self.name,
+                    kind="identifier_lookup",
+                    query_text=f"{identifier.scheme}:{identifier.value}",
+                    coverage_intent="exact_lookup",
+                    max_results=1,
+                    target_version=target.version,
+                )
+            )
+        scopes = target.scopes or (None,)
+        if query_text or target.scopes:
+            for scope in scopes:
+                text = query_text or (scope.venue if scope else "")
+                queries.append(
+                    SourceQuery(
+                        query_id="openalex-" + stable_hash(f"{text}|{scope}", length=12),
+                        source=self.name,
+                        kind="venue_ranked_search" if scope else "free_text",
+                        query_text=text,
+                        filters={
+                            "publication_year": scope.year if scope else "",
+                            "venue": scope.venue if scope else "",
+                        },
+                        expected_scopes=(scope,) if scope else (),
+                        coverage_intent="best_effort",
+                        page_size=policy.page_size,
+                        max_results=policy.max_results_per_source,
+                        target_version=target.version,
+                    )
+                )
+        return SourceSearchPlan(
+            source=self.name,
+            target_id=target.target_id,
+            target_version=target.version,
+            target_hash=target.content_hash,
+            request=request,
+            queries=tuple(queries),
+            expected_coverage=SearchCoverage(
+                requested_scopes=target.scopes,
+                covered_scopes=target.scopes,
+                complete=bool(request.identifiers) and not (query_text or target.scopes),
+            ),
         )
 
     def search(self, request: SearchRequest) -> SearchResult:

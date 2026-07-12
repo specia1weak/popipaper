@@ -216,6 +216,13 @@ class ScreeningDecision:
     decision_source: str = "rules"
     llm_error: str = ""
     created_at: str = field(default_factory=now_iso)
+    target_id: str = ""
+    target_version: int = 1
+    target_hash: str = ""
+    included: bool | None = None
+    criteria: list[dict[str, Any]] = field(default_factory=list)
+    model: str = ""
+    prompt_hash: str = ""
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "ScreeningDecision":
@@ -235,6 +242,13 @@ class ScreeningDecision:
             decision_source=str(data.get("decision_source") or "rules"),
             llm_error=str(data.get("llm_error") or ""),
             created_at=str(data.get("created_at") or now_iso()),
+            target_id=str(data.get("target_id") or ""),
+            target_version=int(data.get("target_version") or 1),
+            target_hash=str(data.get("target_hash") or ""),
+            included=data.get("included") if isinstance(data.get("included"), bool) else None,
+            criteria=[dict(item) for item in data.get("criteria") or () if isinstance(item, dict)],
+            model=str(data.get("model") or ""),
+            prompt_hash=str(data.get("prompt_hash") or ""),
         )
 
 

@@ -1,0 +1,147 @@
+{
+  "objective": {
+    "objective_id": "generative-recommendation-sid",
+    "name": "Generative recommendation and semantic identifiers",
+    "research_question": "Which systems formulate recommendation or retrieval as autoregressive generation of item identifiers or semantic IDs?",
+    "background": "Recall broadly, then distinguish item-generation systems from explanation-only or augmentation-only work.",
+    "desired_output": "A method taxonomy with representative papers, identifier designs, objectives, and evaluation differences.",
+    "version": 1,
+    "search_target": {
+      "target_id": "generative-recommendation-sid-search",
+      "topic": "generative recommendation",
+      "research_question": "Find papers about generative recommendation, generative retrieval, and generated item identifiers.",
+      "required_concepts": [
+        {
+          "concept_id": "generation",
+          "label": "Generative modeling",
+          "phrases": [
+            "generative recommendation",
+            "generative retrieval",
+            "autoregressive recommendation"
+          ],
+          "aliases": [
+            "recommendation as generation",
+            "generation-based recommendation"
+          ],
+          "required": true
+        }
+      ],
+      "optional_concepts": [
+        {
+          "concept_id": "identifier",
+          "label": "Item identifiers",
+          "phrases": [
+            "semantic ID",
+            "item identifier",
+            "item tokenization"
+          ],
+          "aliases": [
+            "semantic identifier",
+            "discrete item code"
+          ]
+        }
+      ],
+      "excluded_concepts": [
+        {
+          "concept_id": "explanation-only",
+          "label": "Explanation only",
+          "phrases": [
+            "recommendation explanation only"
+          ]
+        }
+      ],
+      "submitted_years": [
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "subject_categories": [
+        "cs.IR",
+        "cs.LG",
+        "cs.CL"
+      ],
+      "version": 1
+    },
+    "screening_target": {
+      "target_id": "generative-recommendation-sid-screen",
+      "topic": "generative recommendation and semantic identifiers",
+      "research_question": "Does the paper directly generate recommended items, item tokens, or semantic identifiers?",
+      "inclusion_criteria": [
+        {
+          "criterion_id": "recommendation-task",
+          "label": "Recommendation or retrieval task",
+          "description": "Recommendation, retrieval, or ranking is a central task.",
+          "required": true,
+          "positive_signals": [
+            "recommendation",
+            "recommender",
+            "retrieval",
+            "ranking"
+          ]
+        },
+        {
+          "criterion_id": "generative-objective",
+          "label": "Generative objective",
+          "description": "The model generates an item, item token, semantic ID, or recommendation sequence.",
+          "required": true,
+          "positive_signals": [
+            "autoregressive generation",
+            "semantic ID",
+            "item token",
+            "generative retrieval"
+          ]
+        },
+        {
+          "criterion_id": "identifier-design",
+          "label": "Identifier design",
+          "description": "The paper studies item tokenization, codebooks, or semantic identifier construction.",
+          "positive_signals": [
+            "item tokenization",
+            "codebook",
+            "semantic identifier"
+          ]
+        }
+      ],
+      "exclusion_criteria": [
+        {
+          "criterion_id": "explanation-only",
+          "label": "Explanation only",
+          "description": "The generative model only produces textual explanations and does not predict items.",
+          "negative_signals": [
+            "recommendation explanation only",
+            "generate explanations"
+          ]
+        },
+        {
+          "criterion_id": "augmentation-only",
+          "label": "Augmentation only",
+          "description": "Generation is only used for data augmentation.",
+          "negative_signals": [
+            "data augmentation only"
+          ]
+        }
+      ],
+      "score_bands": {
+        "5": "Core paper that directly generates item identifiers or recommendation sequences.",
+        "4": "Strongly relevant generative recommendation method.",
+        "3": "Important identifier, tokenization, or methodological background.",
+        "2": "Partially related but does not directly answer the research question.",
+        "1": "Superficial term overlap or a different task.",
+        "0": "Insufficient metadata to judge."
+      },
+      "version": 1
+    }
+  },
+  "search_policy": {
+    "mode": "balanced",
+    "source_names": [
+      "openalex",
+      "semantic_scholar",
+      "arxiv"
+    ],
+    "max_results_per_source": 200,
+    "page_size": 100,
+    "allow_online_fallback": true,
+    "enrich_missing_abstracts": true
+  }
+}

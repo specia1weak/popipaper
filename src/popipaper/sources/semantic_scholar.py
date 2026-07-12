@@ -21,6 +21,7 @@ from popipaper.sources.base import (
     SearchSource,
     SourceCapabilities,
 )
+from popipaper.sources.targets import SearchPolicy, SearchTarget, SourceQuery, SourceSearchPlan
 
 
 BASE_URL = "https://api.semanticscholar.org/graph/v1"
@@ -346,6 +347,60 @@ class SemanticScholarSource(SearchSource):
             exhaustive_venue_coverage=False,
             provides_abstracts=True,
             provides_pdf_candidates=True,
+        )
+
+    def plan(self, target: SearchTarget, policy: SearchPolicy) -> SourceSearchPlan:
+        request = target.to_request(policy)
+        queries: list[SourceQuery] = []
+        for identifier in request.identifiers:
+            prefix = self.IDENTIFIER_PREFIXES.get(identifier.scheme, "")
+            queries.append(
+                SourceQuery(
+                    query_id="s2-" + stable_hash(f"{identifier.scheme}:{identifier.value}", length=12),
+                    source=self.name,
+                    kind="identifier_lookup",
+                    query_text=prefix + identifier.value,
+                    coverage_intent="exact_lookup",
+                    max_results=1,
+                    target_version=target.version,
+                )
+            )
+        query_text = request.title or " ".join(request.search_terms)
+        if query_text and not target.scopes:
+            queries.append(
+                SourceQuery(
+                    query_id="s2-" + stable_hash(query_text, length=12),
+                    source=self.name,
+                    kind="title" if request.title else "free_text",
+                    query_text=query_text,
+                    coverage_intent="best_effort",
+                    page_size=policy.page_size,
+                    max_results=policy.max_results_per_source,
+                    target_version=target.version,
+                )
+            )
+        diagnostics = tuple(
+            SearchDiagnostic(
+                code="formal_venue_unsupported",
+                level="warning",
+                scope=scope,
+                message="Semantic Scholar cannot compile complete formal venue/year coverage.",
+            )
+            for scope in target.scopes
+        )
+        return SourceSearchPlan(
+            source=self.name,
+            target_id=target.target_id,
+            target_version=target.version,
+            target_hash=target.content_hash,
+            request=request,
+            queries=tuple(queries),
+            expected_coverage=SearchCoverage(
+                requested_scopes=target.scopes,
+                missing_scopes=target.scopes,
+                complete=bool(request.identifiers) and not (query_text or target.scopes),
+            ),
+            diagnostics=diagnostics,
         )
 
     def search(self, request: SearchRequest) -> SearchResult:

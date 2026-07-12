@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Iterable
 
 from popipaper.core.config import LEGACY_PROJECT_ROOT, PROJECT_ROOT
-from popipaper.core.models import Paper, normalize_title
+from popipaper.core.models import Paper, normalize_title, stable_hash
 from popipaper.sources.base import (
     PaperMeta,
     SearchCoverage,
@@ -18,6 +18,7 @@ from popipaper.sources.base import (
     SourceCapabilities,
     VenueYear,
 )
+from popipaper.sources.targets import SearchPolicy, SearchTarget, SourceQuery, SourceSearchPlan
 
 
 PAPERCOPILOT_DATA_DIR = PROJECT_ROOT / "data" / "papercopilot"
@@ -238,6 +239,56 @@ class PaperCopilotSource(SearchSource):
                 venue, year = parse_dataset_name(path.stem)
                 scopes.append(VenueYear(venue=venue, year=year))
         return tuple(scopes)
+
+    def plan(self, target: SearchTarget, policy: SearchPolicy) -> SourceSearchPlan:
+        available = {dataset_name_for_scope(scope) for scope in self.available_scopes()}
+        covered = tuple(scope for scope in target.scopes if dataset_name_for_scope(scope) in available)
+        missing = tuple(scope for scope in target.scopes if dataset_name_for_scope(scope) not in available)
+        request = target.to_request(policy)
+        if policy.mode == "exhaustive":
+            request = replace(request, query="", keywords=())
+        queries = tuple(
+            SourceQuery(
+                query_id="papercopilot-" + stable_hash(dataset_name_for_scope(scope), length=12),
+                source=self.name,
+                kind="local_dataset_snapshot",
+                query_text=dataset_name_for_scope(scope),
+                filters={
+                    "content_terms": request.search_terms,
+                    "accepted_only": request.accepted_only,
+                    "include_unknown_status": request.include_unknown_status,
+                },
+                expected_scopes=(scope,),
+                coverage_intent="exhaustive" if policy.mode == "exhaustive" else "filtered_snapshot",
+                max_results=request.limit,
+                target_version=target.version,
+            )
+            for scope in covered
+        )
+        diagnostics = tuple(
+            SearchDiagnostic(
+                code="dataset_missing",
+                level="warning",
+                scope=scope,
+                message=f"PaperCopilot dataset is not available: {dataset_name_for_scope(scope)}",
+            )
+            for scope in missing
+        )
+        return SourceSearchPlan(
+            source=self.name,
+            target_id=target.target_id,
+            target_version=target.version,
+            target_hash=target.content_hash,
+            request=request,
+            queries=queries,
+            expected_coverage=SearchCoverage(
+                requested_scopes=target.scopes,
+                covered_scopes=covered,
+                missing_scopes=missing,
+                complete=not missing and policy.mode == "exhaustive" and request.limit is None,
+            ),
+            diagnostics=diagnostics,
+        )
 
     def search(self, request: SearchRequest) -> SearchResult:
         requested_scopes = _unique_scopes(request.scopes)

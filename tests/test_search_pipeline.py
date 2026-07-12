@@ -345,7 +345,14 @@ class FakeCoordinator:
     def __init__(self, result: CoordinatedSearchResult) -> None:
         self.result = result
 
-    def search(self, request: SearchRequest, *, source_names=("auto",)) -> CoordinatedSearchResult:
+    def search(
+        self,
+        request: SearchRequest,
+        *,
+        source_names=("auto",),
+        target=None,
+        policy=None,
+    ) -> CoordinatedSearchResult:
         return self.result
 
 

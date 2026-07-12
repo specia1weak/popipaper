@@ -13,6 +13,7 @@ from popipaper.cli.research import (
     source_inventory,
 )
 from popipaper.core.models import Paper
+from popipaper.core.jsonio import write_json
 from popipaper.core.workspace import Workspace
 from popipaper.llm.screen import screen_workspace
 from popipaper.sources.base import PaperMeta, SearchCoverage, SearchResult, VenueYear
@@ -134,6 +135,71 @@ class ResearchCliTests(unittest.TestCase):
         self.assertEqual(status["screening_count"], 1)
         self.assertNotIn("zotero_sync", result)
         self.assertNotIn("pdf_fetch", result)
+
+    def test_target_bundle_drives_dry_run_plan_and_can_be_applied(self) -> None:
+        bundle = {
+            "objective": {
+                "objective_id": "bundle-objective",
+                "name": "Generative recommendation",
+                "research_question": "Does the model generate semantic item identifiers?",
+                "search_target": {
+                    "target_id": "bundle-search",
+                    "topic": "generative recommendation",
+                    "required_concepts": [
+                        {
+                            "concept_id": "sid",
+                            "label": "Semantic ID",
+                            "phrases": ["semantic ID"],
+                            "required": True,
+                        }
+                    ],
+                    "subject_categories": ["cs.IR"],
+                    "submitted_years": ["2025"],
+                },
+                "screening_target": {
+                    "target_id": "bundle-screen",
+                    "topic": "generative recommendation",
+                    "research_question": "Does the model generate recommended item identifiers?",
+                    "inclusion_criteria": [
+                        {
+                            "criterion_id": "generation",
+                            "label": "Generation",
+                            "description": "The objective generates item identifiers.",
+                            "required": True,
+                            "positive_signals": ["semantic ID"],
+                        }
+                    ],
+                },
+            },
+            "search_policy": {
+                "mode": "balanced",
+                "source_names": ["arxiv"],
+                "max_results_per_source": 20,
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundle_path = root / "target.json"
+            write_json(bundle_path, bundle)
+            workspace = Workspace.create("bundle-workspace", root=root)
+            plan_args = build_parser().parse_args(
+                ["plan", "ignored", "--target-file", str(bundle_path)]
+            )
+            apply_args = build_parser().parse_args(
+                ["target", "apply", "ignored", "--file", str(bundle_path)]
+            )
+            with patch("popipaper.cli.research.Workspace.create", return_value=workspace):
+                plan_result = execute_research_command(plan_args)
+                apply_result = execute_research_command(apply_args)
+            status = workspace.status()
+
+        self.assertEqual(plan_result["target"]["target_id"], "bundle-search")
+        self.assertEqual([row["source"] for row in plan_result["plans"]], ["arxiv"])
+        self.assertIn("cat:cs.IR", plan_result["plans"][0]["queries"][0]["query_text"])
+        self.assertEqual(apply_result["objective_id"], "bundle-objective")
+        self.assertTrue(status["research_objective_exists"])
+        self.assertTrue(status["search_target_exists"])
+        self.assertTrue(status["screening_target_exists"])
 
 
 class GenericScreeningTests(unittest.TestCase):

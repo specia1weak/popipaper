@@ -49,6 +49,7 @@ D:\pyprojects\popipaper\
         base.py
         catalog.py
         coordinator.py
+        targets.py
         papercopilot.py
         dblp.py
         semantic_scholar.py
@@ -137,6 +138,21 @@ uv run popipaper fetch map --min-score 3
 
 完整的匹配阈值、覆盖语义和 workspace 文件说明见
 [`docs/search-and-quickscan.md`](search-and-quickscan.md)。
+
+### Target-driven planning
+
+第二阶段将研究意图拆成 `ResearchObjective`、`SearchTarget`、`SearchPolicy`
+和 `ScreeningTarget`。每个 source 先产生 `SourceSearchPlan`，再执行计划；
+筛选 target 则由规则筛选器或版本化 LLM prompt renderer 执行。
+
+```powershell
+uv run popipaper plan demo --query "generative recommendation" --source arxiv
+uv run popipaper target show demo
+uv run popipaper target apply demo --file docs/target-bundle.example.json
+```
+
+详细协议、arXiv 查询编译和 JSON bundle 示例见
+[`docs/target-driven-search.md`](target-driven-search.md)。
 
 ### 诊断
 

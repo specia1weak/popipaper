@@ -1,16 +1,33 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, Iterable
 
 from popipaper.core.workspace import Workspace
+from popipaper.core.jsonio import read_json, write_json
 from popipaper.literature.pdf_materialize import materialize_workspace_pdfs
 from popipaper.literature.quickscan_report import generate_quickscan_report
-from popipaper.literature.search_pipeline import run_workspace_enrichment, run_workspace_search
+from popipaper.literature.search_pipeline import (
+    build_search_coordinator,
+    load_research_objective,
+    load_search_policy,
+    load_search_target,
+    run_workspace_enrichment,
+    run_workspace_search,
+)
 from popipaper.llm.screen import screen_workspace
-from popipaper.sources import PaperIdentifier, SearchRequest, VenueYear
+from popipaper.sources import (
+    ConceptGroup,
+    PaperIdentifier,
+    ResearchObjective,
+    ScreeningTarget,
+    SearchPolicy,
+    SearchRequest,
+    SearchTarget,
+    VenueYear,
+)
 from popipaper.sources.dblp import DBLP_VENUES, resolve_dblp_venue
 from popipaper.sources.papercopilot import PaperCopilotSource, dataset_name_for_scope, list_datasets
 from popipaper.zotero.client import sync_workspace_to_zotero
@@ -53,6 +70,21 @@ def add_research_parsers(subparsers: argparse._SubParsersAction) -> None:
     coverage.add_argument("--venue", action="append", required=True)
     coverage.add_argument("--year", action="append", required=True)
 
+    plan = subparsers.add_parser(
+        "plan",
+        help="Compile a versioned search target into source-specific plans without calling paper APIs.",
+    )
+    plan.add_argument("workspace")
+    _add_search_arguments(plan)
+
+    target_parser = subparsers.add_parser("target", help="Inspect versioned research/search/screening targets.")
+    target_sub = target_parser.add_subparsers(dest="target_command", required=True)
+    target_show = target_sub.add_parser("show", help="Show targets persisted in a workspace.")
+    target_show.add_argument("workspace")
+    target_apply = target_sub.add_parser("apply", help="Validate and persist a target bundle JSON file.")
+    target_apply.add_argument("workspace")
+    target_apply.add_argument("--file", type=Path, required=True)
+
     quickscan = subparsers.add_parser(
         "quickscan",
         help="Search, enrich, screen, export Zotero files, and optionally sync/fetch PDFs.",
@@ -61,6 +93,18 @@ def add_research_parsers(subparsers: argparse._SubParsersAction) -> None:
     _add_search_arguments(quickscan)
     quickscan.add_argument("--topic", default="", help="Screening topic; defaults to --query or the workspace topic.")
     quickscan.add_argument("--screen-keyword", action="append", default=[])
+    quickscan.add_argument(
+        "--include-criterion",
+        action="append",
+        default=[],
+        help="Natural-language screening inclusion criterion; repeat as needed.",
+    )
+    quickscan.add_argument(
+        "--exclude-criterion",
+        action="append",
+        default=[],
+        help="Natural-language screening exclusion criterion; repeat as needed.",
+    )
     quickscan.add_argument("--use-llm", action="store_true")
     quickscan.add_argument("--prompt-file", type=Path)
     quickscan.add_argument("--min-score", type=int, default=3)
@@ -85,7 +129,25 @@ def execute_research_command(args: argparse.Namespace) -> Any:
     if args.command == "search":
         workspace = Workspace.create(args.workspace, topic=args.query or args.title)
         request = search_request_from_args(args)
-        search_result = run_workspace_search(workspace, request, source_names=args.source)
+        target = search_target_from_args(args, request=request, target_id=workspace.name)
+        policy = search_policy_from_args(args, request=request)
+        if args.target_file:
+            objective, _ = _read_target_bundle(args.target_file)
+        else:
+            objective = ResearchObjective(
+                objective_id=target.target_id,
+                name=target.topic or target.research_question or workspace.name,
+                research_question=target.research_question or target.topic,
+                search_target=target,
+            )
+        search_result = run_workspace_search(
+            workspace,
+            request,
+            source_names=policy.source_names,
+            target=target,
+            policy=policy,
+            objective=objective,
+        )
         data: dict[str, Any] = {"search": asdict(search_result)}
         if not args.no_enrich:
             data["enrichment"] = asdict(
@@ -102,6 +164,40 @@ def execute_research_command(args: argparse.Namespace) -> Any:
         if args.sources_command == "list":
             return source_inventory()
         return source_coverage(args.venue, args.year)
+
+    if args.command == "plan":
+        workspace = Workspace.create(args.workspace, topic=args.query or args.title)
+        request = search_request_from_args(args)
+        target = search_target_from_args(args, request=request, target_id=workspace.name)
+        policy = search_policy_from_args(args, request=request)
+        return compile_source_plans(workspace, target, policy)
+
+    if args.command == "target":
+        workspace = Workspace.create(args.workspace)
+        if args.target_command == "apply":
+            objective, policy = _read_target_bundle(args.file)
+            write_json(workspace.research_objective_path, asdict(objective))
+            if objective.search_target:
+                write_json(workspace.search_target_path, asdict(objective.search_target))
+            if objective.screening_target:
+                write_json(workspace.screening_target_path, asdict(objective.screening_target))
+            if policy:
+                write_json(workspace.search_policy_path, asdict(policy))
+            return {
+                "workspace": str(workspace.path),
+                "objective_id": objective.objective_id,
+                "objective_hash": objective.content_hash,
+                "search_target": _asdict_or_none(objective.search_target),
+                "screening_target": _asdict_or_none(objective.screening_target),
+                "search_policy": _asdict_or_none(policy),
+            }
+        return {
+            "workspace": str(workspace.path),
+            "research_objective": _asdict_or_none(load_research_objective(workspace)),
+            "search_target": _asdict_or_none(load_search_target(workspace)),
+            "search_policy": _asdict_or_none(load_search_policy(workspace)),
+            "screening_target": _load_screening_target(workspace),
+        }
 
     if args.command == "quickscan":
         return _quickscan(args)
@@ -123,6 +219,12 @@ def execute_research_command(args: argparse.Namespace) -> Any:
 
 
 def search_request_from_args(args: argparse.Namespace) -> SearchRequest:
+    target_file = getattr(args, "target_file", None)
+    if target_file:
+        objective, policy = _read_target_bundle(target_file)
+        if objective.search_target is None:
+            raise ValueError("Target bundle has no search_target.")
+        return objective.search_target.to_request(policy or SearchPolicy())
     scopes = _scopes(args.venue, args.year, args.scope)
     identifiers = tuple(
         PaperIdentifier(scheme, value)
@@ -143,9 +245,133 @@ def search_request_from_args(args: argparse.Namespace) -> SearchRequest:
         accepted_only=not args.include_rejected,
         include_unknown_status=not args.exclude_unknown_status,
     )
-    if not (request.scopes or request.query or request.title or request.keywords or request.identifiers):
+    if not (
+        request.scopes
+        or request.query
+        or request.title
+        or request.keywords
+        or request.identifiers
+        or tuple(getattr(args, "include_concept", ()) or ())
+        or tuple(getattr(args, "arxiv_category", ()) or ())
+    ):
         raise ValueError("Provide --venue/--year, --scope, --query, --title, or an identifier.")
     return request
+
+
+def search_target_from_args(
+    args: argparse.Namespace,
+    *,
+    request: SearchRequest | None = None,
+    target_id: str = "",
+) -> SearchTarget:
+    target_file = getattr(args, "target_file", None)
+    if target_file:
+        objective, _ = _read_target_bundle(target_file)
+        if objective.search_target is None:
+            raise ValueError("Target bundle has no search_target.")
+        return objective.search_target
+    request = request or search_request_from_args(args)
+    target = SearchTarget.from_request(
+        request,
+        target_id=target_id or getattr(args, "workspace", "") or "search-target",
+        research_question=str(getattr(args, "question", "") or request.query or request.title),
+    )
+    required = tuple(
+        ConceptGroup(
+            concept_id=f"include-{index}",
+            label=value,
+            phrases=(value,),
+            required=True,
+        )
+        for index, value in enumerate(getattr(args, "include_concept", ()) or (), start=1)
+        if str(value).strip()
+    )
+    excluded = tuple(
+        ConceptGroup(
+            concept_id=f"exclude-{index}",
+            label=value,
+            phrases=(value,),
+        )
+        for index, value in enumerate(getattr(args, "exclude_concept", ()) or (), start=1)
+        if str(value).strip()
+    )
+    return replace(
+        target,
+        required_concepts=required,
+        excluded_concepts=excluded,
+        submitted_years=tuple(getattr(args, "submitted_year", ()) or ()),
+        subject_categories=tuple(getattr(args, "arxiv_category", ()) or ()),
+    )
+
+
+def search_policy_from_args(
+    args: argparse.Namespace,
+    *,
+    request: SearchRequest | None = None,
+) -> SearchPolicy:
+    target_file = getattr(args, "target_file", None)
+    if target_file:
+        _, policy = _read_target_bundle(target_file)
+        if policy is not None:
+            return policy
+    request = request or search_request_from_args(args)
+    return SearchPolicy.from_request(
+        request,
+        source_names=tuple(getattr(args, "source", ()) or ("auto",)),
+        mode=str(getattr(args, "recall_mode", "balanced")),
+    )
+
+
+def compile_source_plans(
+    workspace: Workspace,
+    target: SearchTarget,
+    policy: SearchPolicy,
+) -> dict[str, Any]:
+    coordinator = build_search_coordinator(workspace)
+    plans = coordinator.plan(target, policy=policy)
+
+    objective = ResearchObjective(
+        objective_id=target.target_id,
+        name=target.topic or target.research_question or workspace.name,
+        research_question=target.research_question or target.topic,
+        search_target=target,
+    )
+    write_json(workspace.research_objective_path, asdict(objective))
+    write_json(workspace.search_target_path, asdict(target))
+    write_json(workspace.search_policy_path, asdict(policy))
+    return {
+        "workspace": str(workspace.path),
+        "target": asdict(target),
+        "target_hash": target.content_hash,
+        "policy": asdict(policy),
+        "plans": [asdict(plan) for plan in plans],
+    }
+
+
+def _asdict_or_none(value: Any) -> dict[str, Any] | None:
+    return asdict(value) if value is not None else None
+
+
+def _load_screening_target(workspace: Workspace) -> dict[str, Any] | None:
+    data = read_json(workspace.screening_target_path, default=None)
+    if not isinstance(data, dict):
+        return None
+    return asdict(ScreeningTarget.from_dict(data))
+
+
+def _read_target_bundle(path: str | Path) -> tuple[ResearchObjective, SearchPolicy | None]:
+    value = read_json(Path(path), default=None)
+    if not isinstance(value, dict):
+        raise ValueError(f"Target bundle must be a JSON object: {path}")
+    objective_data = value.get("objective") or value.get("research_objective") or value
+    if not isinstance(objective_data, dict):
+        raise ValueError("Target bundle objective must be a JSON object.")
+    objective = ResearchObjective.from_dict(objective_data)
+    policy_data = value.get("search_policy")
+    policy = SearchPolicy.from_dict(policy_data) if isinstance(policy_data, dict) else None
+    if objective.search_target is None and objective.screening_target is None:
+        raise ValueError("Target bundle must define search_target or screening_target.")
+    return objective, policy
 
 
 def source_inventory() -> dict[str, Any]:
@@ -154,7 +380,7 @@ def source_inventory() -> dict[str, Any]:
         "routing_order": {
             "venue_year": ["papercopilot", "dblp", "openalex"],
             "title": ["semantic_scholar", "openalex", "arxiv"],
-            "free_text": ["openalex", "semantic_scholar"],
+            "free_text": ["openalex", "semantic_scholar", "arxiv"],
             "abstract_enrichment": ["semantic_scholar"],
         },
         "sources": [
@@ -210,10 +436,47 @@ def source_coverage(venues: Iterable[str], years: Iterable[str]) -> dict[str, An
 
 
 def _quickscan(args: argparse.Namespace) -> dict[str, Any]:
-    topic = args.topic or args.query or args.title
+    bundle_objective = None
+    if args.target_file:
+        bundle_objective, _ = _read_target_bundle(args.target_file)
+    topic = (
+        args.topic
+        or args.query
+        or args.title
+        or (bundle_objective.screening_target.topic if bundle_objective and bundle_objective.screening_target else "")
+        or (bundle_objective.search_target.topic if bundle_objective and bundle_objective.search_target else "")
+    )
     workspace = Workspace.create(args.workspace, topic=topic)
     request = search_request_from_args(args)
-    search_result = run_workspace_search(workspace, request, source_names=args.source)
+    target = search_target_from_args(args, request=request, target_id=workspace.name)
+    policy = search_policy_from_args(args, request=request)
+    screening_target = (
+        bundle_objective.screening_target
+        if bundle_objective and bundle_objective.screening_target
+        else ScreeningTarget.from_topic(
+            topic,
+            keywords=tuple([*args.keyword, *args.screen_keyword]),
+            target_id=workspace.name,
+            research_question=args.question or topic,
+            inclusions=args.include_criterion,
+            exclusions=args.exclude_criterion,
+        )
+    )
+    objective = bundle_objective or ResearchObjective(
+        objective_id=workspace.name,
+        name=topic or workspace.name,
+        research_question=args.question or topic,
+        search_target=target,
+        screening_target=screening_target,
+    )
+    search_result = run_workspace_search(
+        workspace,
+        request,
+        source_names=policy.source_names,
+        target=target,
+        policy=policy,
+        objective=objective,
+    )
     output: dict[str, Any] = {"search": asdict(search_result)}
     if not args.no_enrich:
         output["enrichment"] = asdict(
@@ -225,6 +488,7 @@ def _quickscan(args: argparse.Namespace) -> dict[str, Any]:
         prompt_file=args.prompt_file,
         topic=topic,
         keywords=tuple([*args.keyword, *args.screen_keyword]),
+        target=screening_target,
     )
     output["screening"] = {
         "screened": len(decisions),
@@ -253,6 +517,11 @@ def _quickscan(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _add_search_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--target-file",
+        type=Path,
+        help="Load a ResearchObjective/SearchTarget/ScreeningTarget bundle from JSON.",
+    )
     parser.add_argument("--venue", action="append", default=[], help="Venue; repeat for multiple venues.")
     parser.add_argument("--year", action="append", default=[], help="Year; repeat for multiple years.")
     parser.add_argument(
@@ -265,6 +534,37 @@ def _add_search_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--query", default="", help="Free-text query or local PaperCopilot filter.")
     parser.add_argument("--title", default="", help="Exact paper title to resolve.")
     parser.add_argument("--keyword", action="append", default=[], help="Additional keyword; repeat as needed.")
+    parser.add_argument("--question", default="", help="Research question persisted with the search target.")
+    parser.add_argument(
+        "--include-concept",
+        action="append",
+        default=[],
+        help="Additional positive recall concept or phrase; repeat as needed.",
+    )
+    parser.add_argument(
+        "--exclude-concept",
+        action="append",
+        default=[],
+        help="Concept or phrase to exclude in sources that support Boolean planning.",
+    )
+    parser.add_argument(
+        "--arxiv-category",
+        action="append",
+        default=[],
+        help="arXiv category such as cs.IR; repeat as needed.",
+    )
+    parser.add_argument(
+        "--submitted-year",
+        action="append",
+        default=[],
+        help="arXiv submission year; distinct from formal publication year.",
+    )
+    parser.add_argument(
+        "--recall-mode",
+        choices=("exhaustive", "balanced", "focused"),
+        default="balanced",
+        help="Recall policy; exhaustive disables PaperCopilot content prefiltering.",
+    )
     parser.add_argument("--doi", default="")
     parser.add_argument("--arxiv-id", default="")
     parser.add_argument("--s2-id", default="")

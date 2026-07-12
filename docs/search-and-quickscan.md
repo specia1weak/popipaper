@@ -141,6 +141,21 @@ candidates/search_results.csv
 reports/quickscan_report.md
 ```
 
+目标驱动模式还会保存：
+
+```text
+state/research_objective.json
+state/search_target.json
+state/search_policy.json
+state/screening_target.json
+state/screening_runs.jsonl
+state/prompt_runs.jsonl
+```
+
+`SearchTarget` 负责宽召回语义，`ScreeningTarget` 负责严格纳入/排除标准；
+source-specific query 和 LLM prompt 都是从 target 编译出来的可审计执行产物。
+完整说明见 [`target-driven-search.md`](target-driven-search.md)。
+
 重复搜索会 upsert 到 catalog，不重复添加同一篇论文；重复 enrich 默认只选择仍缺摘要的记录。`source_plan.json` 中：
 
 - `complete=false + result_truncated` 可表示数据集存在但用户主动使用 `--limit`；这不是 source 缺口。
