@@ -209,7 +209,7 @@ class OpenAlexSource(SearchSource):
                         kind="venue_ranked_search" if scope else "free_text",
                         query_text=text,
                         filters={
-                            "publication_year": scope.year if scope else "",
+                            "publication_year": scope.year if scope else "|".join(target.publication_years),
                             "venue": scope.venue if scope else "",
                         },
                         expected_scopes=(scope,) if scope else (),
@@ -273,10 +273,13 @@ class OpenAlexSource(SearchSource):
                         continue
                     metas.append(_paper_meta_from_openalex(paper))
         elif query:
-            rows = self.client.search_works(query=query, limit=limit)
+            publication_year_filter = "|".join(request.publication_years)
+            rows = self.client.search_works(query=query, year=publication_year_filter, limit=limit)
             raw_count += len(rows)
             for paper in rows:
                 if request.title and not _similar_title(request.title, paper.title):
+                    continue
+                if request.publication_years and paper.year not in request.publication_years:
                     continue
                 metas.append(_paper_meta_from_openalex(paper))
         elif not request.identifiers:

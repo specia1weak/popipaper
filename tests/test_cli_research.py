@@ -34,6 +34,8 @@ class ResearchCliTests(unittest.TestCase):
                 "KDD:2024",
                 "--query",
                 "recommendation",
+                "--publication-year",
+                "2025",
                 "--keyword",
                 "ranking",
                 "--source",
@@ -48,6 +50,7 @@ class ResearchCliTests(unittest.TestCase):
             (VenueYear("ICLR", "2025"), VenueYear("KDD", "2024")),
         )
         self.assertEqual(request.query, "recommendation")
+        self.assertEqual(request.publication_years, ("2025",))
         self.assertEqual(request.keywords, ("ranking",))
         self.assertEqual(request.limit, 20)
 

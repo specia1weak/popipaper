@@ -65,6 +65,12 @@ class SearchSourceContractTests(unittest.TestCase):
                 "abstract": "A recommendation benchmark.",
                 "status": "",
             },
+            {
+                "id": "technical",
+                "title": "Technical Track Recommender",
+                "abstract": "Recommendation from an accepted AAAI technical track paper.",
+                "status": "Technical",
+            },
         ]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "nips2025.json"
@@ -81,6 +87,7 @@ class SearchSourceContractTests(unittest.TestCase):
         self.assertEqual([paper.title for paper in result.papers], [
             "A Better Recommender",
             "Recommendation Without Status",
+            "Technical Track Recommender",
         ])
         self.assertEqual(result.papers[0].authors, ("Ada Lovelace", "Alan Turing"))
         self.assertEqual(result.papers[0].pdf_urls, ("https://example.test/accepted.pdf",))
@@ -118,6 +125,19 @@ class SearchSourceContractTests(unittest.TestCase):
         )
         self.assertFalse(result.coverage.complete)
         self.assertIn("online_coverage_not_exhaustive", {item.code for item in result.diagnostics})
+
+    def test_online_free_text_sources_apply_publication_year(self) -> None:
+        request = SearchRequest(query="time series", publication_years=("2025",), limit=10)
+        openalex_client = FakeOpenAlexClient()
+        s2_client = FakeSemanticScholarClient()
+
+        openalex_result = OpenAlexSource(client=openalex_client).search(request)
+        s2_result = SemanticScholarSource(client=s2_client).search(request)
+
+        self.assertEqual(openalex_client.search_calls[0]["year"], "2025")
+        self.assertEqual(s2_client.search_calls[0], ("time series", "2025"))
+        self.assertTrue(all(paper.year == "2025" for paper in openalex_result.papers))
+        self.assertTrue(all(paper.year == "2025" for paper in s2_result.papers))
 
     def test_arxiv_rejects_formal_venue_scope_but_supports_arxiv_scope(self) -> None:
         client = FakeArxivClient()
@@ -292,7 +312,11 @@ class SearchSourceContractTests(unittest.TestCase):
 
 
 class FakeOpenAlexClient:
+    def __init__(self) -> None:
+        self.search_calls: list[dict[str, str]] = []
+
     def search_works(self, *, query: str, year: str = "", venue: str = "", limit: int = 25) -> list[Paper]:
+        self.search_calls.append({"query": query, "year": year, "venue": venue})
         return [
             Paper(
                 paper_id="doi:10.1000/openalex",
@@ -342,7 +366,11 @@ class FakeArxivClient:
 
 
 class FakeSemanticScholarClient:
-    def search_title(self, title: str, *, limit: int = 5) -> list[Paper]:
+    def __init__(self) -> None:
+        self.search_calls: list[tuple[str, str]] = []
+
+    def search_title(self, title: str, *, limit: int = 5, year: str = "") -> list[Paper]:
+        self.search_calls.append((title, year))
         return [self._paper()]
 
     def get_paper(self, paper_id: str) -> Paper | None:
@@ -353,6 +381,7 @@ class FakeSemanticScholarClient:
         return Paper(
             paper_id="s2:s2-paper-id",
             title="Unified Ranking",
+            year="2025",
             abstract="A Semantic Scholar abstract",
             pdf_url="https://doi.org/10.1000/example",
             arxiv_id="2501.00001",

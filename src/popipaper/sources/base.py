@@ -51,6 +51,7 @@ class SearchRequest:
     title: str = ""
     keywords: tuple[str, ...] = ()
     scopes: tuple[VenueYear, ...] = ()
+    publication_years: tuple[str, ...] = ()
     identifiers: tuple[PaperIdentifier, ...] = ()
     limit: int | None = None
     accepted_only: bool = True
@@ -61,6 +62,7 @@ class SearchRequest:
         object.__setattr__(self, "title", str(self.title).strip())
         object.__setattr__(self, "keywords", _string_tuple(self.keywords))
         object.__setattr__(self, "scopes", tuple(self.scopes))
+        object.__setattr__(self, "publication_years", _string_tuple(self.publication_years))
         object.__setattr__(self, "identifiers", tuple(self.identifiers))
         if self.limit is not None and self.limit <= 0:
             raise ValueError("SearchRequest.limit must be positive when provided")

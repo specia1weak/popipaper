@@ -24,7 +24,7 @@ from popipaper.sources.targets import SearchPolicy, SearchTarget, SourceQuery, S
 PAPERCOPILOT_DATA_DIR = PROJECT_ROOT / "data" / "papercopilot"
 LEGACY_PAPERCOPILOT_DATA_DIR = LEGACY_PROJECT_ROOT / "data" / "paper_search" / "papercopilot"
 REJECT_STATUSES = {"reject", "withdraw", "desk reject", "desk-reject", "rejected", "withdrawn"}
-ACCEPT_SIGNALS = ("poster", "spotlight", "oral", "accept", "accepted", "conditional")
+ACCEPT_SIGNALS = ("poster", "spotlight", "oral", "accept", "accepted", "conditional", "technical")
 VENUE_PREFIXES = {
     "aaai": "aaai",
     "acl": "acl",

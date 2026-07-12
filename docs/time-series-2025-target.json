@@ -1,0 +1,139 @@
+{
+  "objective": {
+    "objective_id": "time-series-modeling-history-2025",
+    "name": "Time-series modeling in 2025",
+    "research_question": "Which 2025 papers materially advance general-purpose numerical time-series modeling, and which technical lineages do they extend?",
+    "background": "Build a high-recall 2025 anchor set first, separating formal venue publications from first-released arXiv preprints. Later runs will trace selected anchors backward through references.",
+    "desired_output": "A 2025 method taxonomy, anchor-paper shortlist, source coverage audit, Zotero export, PDF handoff, and backward-citation queue.",
+    "version": 1,
+    "search_target": {
+      "target_id": "time-series-modeling-2025-formal-search",
+      "topic": "time series",
+      "research_question": "Find 2025 papers whose central methodological contribution concerns numerical time-series modeling.",
+      "optional_concepts": [
+        {
+          "concept_id": "tasks",
+          "label": "Time-series tasks",
+          "phrases": [
+            "time series forecasting",
+            "probabilistic forecasting",
+            "time series representation learning",
+            "time series imputation",
+            "time series anomaly detection",
+            "time series classification",
+            "time series generation"
+          ],
+          "aliases": [
+            "multivariate time series",
+            "irregular time series",
+            "long-term forecasting"
+          ]
+        },
+        {
+          "concept_id": "modeling-paradigms",
+          "label": "Modeling paradigms",
+          "phrases": [
+            "time series foundation model",
+            "pretrained time series model",
+            "zero-shot time series forecasting",
+            "state space model time series",
+            "diffusion time series",
+            "spectral time series",
+            "neural ODE time series"
+          ],
+          "aliases": [
+            "patch time series transformer",
+            "frequency domain forecasting",
+            "continuous-time modeling"
+          ]
+        }
+      ],
+      "scopes": [
+        {"venue": "ICLR", "year": "2025"},
+        {"venue": "ICML", "year": "2025"},
+        {"venue": "NeurIPS", "year": "2025"},
+        {"venue": "AAAI", "year": "2025"},
+        {"venue": "WWW", "year": "2025"},
+        {"venue": "KDD", "year": "2025"},
+        {"venue": "CIKM", "year": "2025"}
+      ],
+      "publication_years": ["2025"],
+      "version": 1
+    },
+    "screening_target": {
+      "target_id": "time-series-modeling-2025-screen",
+      "topic": "time series",
+      "research_question": "Is numerical time-series modeling a central methodological contribution of this 2025 paper?",
+      "inclusion_criteria": [
+        {
+          "criterion_id": "time-series-object",
+          "label": "Numerical time series is central",
+          "description": "The primary modeled object is a numerical, multivariate, irregular, continuous-time, or otherwise explicitly temporal series.",
+          "required": true,
+          "positive_signals": [
+            "time series",
+            "time-series",
+            "forecasting",
+            "temporal series",
+            "irregularly sampled",
+            "multivariate temporal"
+          ]
+        },
+        {
+          "criterion_id": "modeling-contribution",
+          "label": "Modeling contribution",
+          "description": "The paper contributes a model, representation, objective, pretraining strategy, probabilistic formulation, or general learning method rather than only applying an existing model.",
+          "positive_signals": [
+            "foundation model",
+            "representation learning",
+            "pretraining",
+            "zero-shot",
+            "transformer",
+            "state space model",
+            "diffusion model",
+            "spectral",
+            "frequency domain",
+            "decomposition",
+            "continuous-time",
+            "neural ODE"
+          ]
+        },
+        {
+          "criterion_id": "time-series-task",
+          "label": "Time-series task",
+          "description": "The work addresses forecasting, generation, imputation, anomaly detection, classification, representation learning, or probabilistic modeling.",
+          "positive_signals": [
+            "forecasting",
+            "generation",
+            "imputation",
+            "anomaly detection",
+            "classification",
+            "probabilistic forecasting"
+          ]
+        }
+      ],
+      "exclusion_criteria": [],
+      "score_bands": {
+        "5": "Core 2025 paper with an explicit, general time-series modeling contribution.",
+        "4": "Strong time-series method paper suitable as a lineage anchor.",
+        "3": "Potentially relevant paper requiring closer abstract or full-text inspection.",
+        "2": "Partial temporal overlap or application-heavy work.",
+        "1": "Different sequential domain or superficial temporal terminology.",
+        "0": "Insufficient metadata."
+      },
+      "required_evidence_fields": ["title", "abstract"],
+      "insufficient_metadata_policy": "unknown",
+      "version": 1
+    }
+  },
+  "search_policy": {
+    "mode": "exhaustive",
+    "source_names": ["auto"],
+    "max_results_per_source": null,
+    "page_size": 100,
+    "allow_online_fallback": true,
+    "enrich_missing_abstracts": false,
+    "accepted_only": true,
+    "include_unknown_status": false
+  }
+}

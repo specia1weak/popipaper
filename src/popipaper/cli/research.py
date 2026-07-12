@@ -240,6 +240,7 @@ def search_request_from_args(args: argparse.Namespace) -> SearchRequest:
         title=args.title,
         keywords=tuple(args.keyword),
         scopes=scopes,
+        publication_years=tuple(getattr(args, "publication_year", ()) or ()),
         identifiers=identifiers,
         limit=args.limit,
         accepted_only=not args.include_rejected,
@@ -300,6 +301,7 @@ def search_target_from_args(
         required_concepts=required,
         excluded_concepts=excluded,
         submitted_years=tuple(getattr(args, "submitted_year", ()) or ()),
+        publication_years=tuple(getattr(args, "publication_year", ()) or ()) or target.publication_years,
         subject_categories=tuple(getattr(args, "arxiv_category", ()) or ()),
     )
 
@@ -558,6 +560,12 @@ def _add_search_arguments(parser: argparse.ArgumentParser) -> None:
         action="append",
         default=[],
         help="arXiv submission year; distinct from formal publication year.",
+    )
+    parser.add_argument(
+        "--publication-year",
+        action="append",
+        default=[],
+        help="Formal publication year for unscoped online searches; repeat as needed.",
     )
     parser.add_argument(
         "--recall-mode",

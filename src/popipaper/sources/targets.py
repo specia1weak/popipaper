@@ -107,6 +107,7 @@ class SearchTarget:
             title=title,
             keywords=tuple(term for term in terms if term != self.topic),
             scopes=self.scopes,
+            publication_years=self.publication_years,
             identifiers=self.seed_identifiers,
             limit=policy.max_results_per_source,
             accepted_only=policy.accepted_only,
@@ -136,7 +137,7 @@ class SearchTarget:
             research_question=research_question,
             optional_concepts=concepts,
             scopes=request.scopes,
-            publication_years=_strings(scope.year for scope in request.scopes),
+            publication_years=request.publication_years or _strings(scope.year for scope in request.scopes),
             seed_identifiers=request.identifiers,
             seed_titles=(request.title,) if request.title else (),
         )

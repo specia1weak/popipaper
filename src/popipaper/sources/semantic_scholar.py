@@ -115,11 +115,14 @@ class SemanticScholarClient:
             return best
         return best if normalize_title(title) in normalize_title(best.title) or normalize_title(best.title) in normalize_title(title) else None
 
-    def search_title(self, title: str, *, limit: int = 5) -> list[Paper]:
+    def search_title(self, title: str, *, limit: int = 5, year: str = "") -> list[Paper]:
+        params = {"query": title, "limit": str(limit), "fields": PAPER_FIELDS}
+        if year:
+            params["year"] = year
         payload = self._get(
             "/paper/search",
-            params={"query": title, "limit": str(limit), "fields": PAPER_FIELDS},
-            cache_key=f"search-title-{title}-{limit}",
+            params=params,
+            cache_key=f"search-title-{title}-{limit}-{year}",
         )
         rows = payload.get("data", []) if isinstance(payload, dict) else []
         return [
@@ -374,6 +377,7 @@ class SemanticScholarSource(SearchSource):
                     kind="title" if request.title else "free_text",
                     query_text=query_text,
                     coverage_intent="best_effort",
+                    filters={"publication_years": target.publication_years},
                     page_size=policy.page_size,
                     max_results=policy.max_results_per_source,
                     target_version=target.version,
@@ -439,12 +443,16 @@ class SemanticScholarSource(SearchSource):
 
         query = request.title or " ".join(request.search_terms)
         if query and not request.scopes:
-            rows = self.client.search_title(query, limit=limit)
-            raw_count += len(rows)
-            for paper in rows:
-                if request.title and _title_similarity(request.title, paper.title) < 0.82:
-                    continue
-                metas.append(_paper_meta_from_semantic_scholar(paper))
+            year_filters = request.publication_years or ("",)
+            for year in year_filters:
+                rows = self.client.search_title(query, limit=limit, year=year)
+                raw_count += len(rows)
+                for paper in rows:
+                    if request.title and _title_similarity(request.title, paper.title) < 0.82:
+                        continue
+                    if request.publication_years and paper.year not in request.publication_years:
+                        continue
+                    metas.append(_paper_meta_from_semantic_scholar(paper))
         elif not request.identifiers and not request.scopes:
             diagnostics.append(
                 SearchDiagnostic(
