@@ -12,11 +12,11 @@ from popipaper.core.workspace import Workspace
 
 def export_zotero_artifacts(workspace: Workspace, *, min_score: int = 3) -> dict[str, Path]:
     selected = _selected_papers(workspace, min_score=min_score)
-    ris_path = workspace.zotero_dir / "hyformer_unified_modeling.ris"
-    bib_path = workspace.zotero_dir / "hyformer_unified_modeling.bib"
-    csv_path = workspace.zotero_dir / "hyformer_unified_modeling.csv"
+    ris_path = workspace.zotero_dir / f"{workspace.name}.ris"
+    bib_path = workspace.zotero_dir / f"{workspace.name}.bib"
+    csv_path = workspace.zotero_dir / f"{workspace.name}.csv"
 
-    ris_path.write_text("\n".join(_paper_to_ris(paper, decision) for paper, decision in selected), encoding="utf-8")
+    ris_path.write_text("\n".join(_paper_to_ris(workspace, paper, decision) for paper, decision in selected), encoding="utf-8")
     bib_path.write_text("\n\n".join(_paper_to_bibtex(paper, decision) for paper, decision in selected) + ("\n" if selected else ""), encoding="utf-8")
     write_csv(
         csv_path,
@@ -69,7 +69,7 @@ def _selected_papers(workspace: Workspace, *, min_score: int) -> list[tuple[Pape
     return sorted(selected, key=lambda item: (-item[1].score, item[0].title))
 
 
-def _paper_to_ris(paper: Paper, decision: ScreeningDecision) -> str:
+def _paper_to_ris(workspace: Workspace, paper: Paper, decision: ScreeningDecision) -> str:
     lines = ["TY  - CP"]
     lines.append(f"TI  - {paper.title}")
     for author in paper.authors:
@@ -84,7 +84,7 @@ def _paper_to_ris(paper: Paper, decision: ScreeningDecision) -> str:
         lines.append(f"UR  - {paper.url}")
     if paper.abstract:
         lines.append(f"AB  - {paper.abstract}")
-    lines.append(f"KW  - popipaper:hyformer-unified-modeling")
+    lines.append(f"KW  - popipaper:{workspace.name}")
     lines.append(f"KW  - popipaper-score:{decision.score}")
     lines.append(f"KW  - {decision.category}")
     if decision.reason:

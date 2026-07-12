@@ -21,6 +21,7 @@ and writes:
 - optional PaperCopilot offline imports under `state/papers.jsonl`
 - candidate tables under `candidates/`
 - Zotero-ready RIS/BibTeX/CSV under `zotero/`
+- workspace-local PDFs and file manifests under `papers/` when requested
 - the final report under `reports/`
 - Zotero PDF attachment status under `zotero/zotero_pdf_verification.json`
 
@@ -34,6 +35,7 @@ uv run popipaper workflow hyformer-puzzle --help
 uv run popipaper papercopilot list
 uv run popipaper papercopilot import feature-cross-recommend-2025-2026 --dataset iclr2026 --dataset icml2025 --dataset nips2025 --keyword recommend
 uv run popipaper zotero sync hyformer-unified-modeling --min-score 3 --reimport-missing-pdf
+uv run popipaper papers materialize hyformer-unified-modeling --min-score 4
 uv run popipaper reading plan hyformer-unified-modeling --min-score 4 --limit 12
 uv run popipaper reading status hyformer-unified-modeling
 ```
@@ -48,6 +50,17 @@ PaperCopilot and API metadata enrichment, see
 For details on how PopiPaper attaches PDFs to Zotero items and why existing
 metadata-only items are re-imported instead of modified in place, see
 [docs/zotero-pdf-attachment.md](docs/zotero-pdf-attachment.md).
+
+To place selected PDFs directly under a workspace, run `papers materialize`.
+It first tries to copy Zotero PDF attachments, then falls back to direct
+`pdf_url` / arXiv / DOI-derived downloads, and writes:
+
+```text
+workspaces/<workspace>/papers/pdfs/
+workspaces/<workspace>/papers/paper_files.csv
+workspaces/<workspace>/papers/missing_pdfs.csv
+workspaces/<workspace>/papers/pdf_copy_summary.json
+```
 
 For the paper-reading workflow migrated from the legacy project, see
 [docs/paper-reading-protocol.md](docs/paper-reading-protocol.md). The `reading

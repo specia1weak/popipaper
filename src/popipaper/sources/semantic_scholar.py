@@ -4,6 +4,7 @@ import json
 import time
 from difflib import SequenceMatcher
 from pathlib import Path
+from typing import Iterable
 from urllib.parse import quote
 
 import requests
@@ -11,6 +12,15 @@ import requests
 from popipaper.core.config import Settings
 from popipaper.core.jsonio import write_json
 from popipaper.core.models import Paper, normalize_title, stable_hash
+from popipaper.sources.base import (
+    PaperMeta,
+    SearchCoverage,
+    SearchDiagnostic,
+    SearchRequest,
+    SearchResult,
+    SearchSource,
+    SourceCapabilities,
+)
 
 
 BASE_URL = "https://api.semanticscholar.org/graph/v1"
@@ -128,6 +138,27 @@ class SemanticScholarClient:
             return None
         return Paper.from_semantic_scholar(payload, discovered_by="semantic_scholar_detail")
 
+    def get_papers(self, paper_ids: Iterable[str], *, batch_size: int = 500) -> list[Paper | None]:
+        identifiers = [strip_s2_prefix(str(paper_id).strip()) for paper_id in paper_ids if str(paper_id).strip()]
+        papers: list[Paper | None] = []
+        for start in range(0, len(identifiers), max(1, min(batch_size, 500))):
+            batch = identifiers[start : start + max(1, min(batch_size, 500))]
+            payload = self._post(
+                "/paper/batch",
+                params={"fields": PAPER_FIELDS},
+                json_body={"ids": batch},
+                cache_key="paper-batch-" + "|".join(batch),
+            )
+            rows = payload if isinstance(payload, list) else []
+            for row in rows:
+                if isinstance(row, dict) and row.get("title"):
+                    papers.append(Paper.from_semantic_scholar(row, discovered_by="semantic_scholar_batch_detail"))
+                else:
+                    papers.append(None)
+            if len(rows) < len(batch):
+                papers.extend([None] * (len(batch) - len(rows)))
+        return papers
+
     def get_citations(self, paper_id: str, *, limit: int = 100) -> list[Paper]:
         source_id = strip_s2_prefix(paper_id)
         papers: list[Paper] = []
@@ -222,6 +253,46 @@ class SemanticScholarClient:
             return payload
         raise SemanticScholarError(f"Semantic Scholar request failed after retries: {url}")
 
+    def _post(
+        self,
+        path: str,
+        *,
+        params: dict[str, str],
+        json_body: dict[str, object],
+        cache_key: str,
+    ) -> object:
+        cache_path = self._cache_path(cache_key)
+        if cache_path and cache_path.exists():
+            return json.loads(cache_path.read_text(encoding="utf-8"))
+
+        headers = {"User-Agent": "popipaper/0.2"}
+        if self.settings.semantic_scholar_api_key:
+            headers["x-api-key"] = self.settings.semantic_scholar_api_key
+        url = f"{BASE_URL}/{path.lstrip('/')}"
+        for attempt in range(3):
+            response = self.session.post(
+                url,
+                params=params,
+                json=json_body,
+                headers=headers,
+                timeout=self.timeout,
+            )
+            if response.status_code == 429 and attempt < 2:
+                time.sleep(_retry_after(response, attempt))
+                continue
+            if response.status_code >= 500 and attempt < 2:
+                time.sleep(2.0 + attempt)
+                continue
+            if not response.ok:
+                raise SemanticScholarError(f"Semantic Scholar HTTP {response.status_code}: {response.text[:500]}")
+            payload = response.json()
+            if cache_path:
+                write_json(cache_path, payload)
+            if self.request_delay > 0:
+                time.sleep(self.request_delay)
+            return payload
+        raise SemanticScholarError(f"Semantic Scholar request failed after retries: {url}")
+
     def _cache_path(self, cache_key: str) -> Path | None:
         if not self.cache_dir:
             return None
@@ -245,3 +316,129 @@ def _retry_after(response: requests.Response, attempt: int) -> float:
         except ValueError:
             pass
     return min(30.0, 3.0 * (attempt + 1))
+
+
+class SemanticScholarSource(SearchSource):
+    """Semantic Scholar adapter for title/query search and ID enrichment."""
+
+    IDENTIFIER_PREFIXES = {
+        "arxiv": "ARXIV:",
+        "doi": "DOI:",
+        "pubmed": "PMID:",
+        "corpusid": "CorpusID:",
+        "s2": "",
+    }
+
+    def __init__(self, *, client: SemanticScholarClient | None = None) -> None:
+        self.client = client or SemanticScholarClient()
+
+    @property
+    def name(self) -> str:
+        return "semantic_scholar"
+
+    @property
+    def capabilities(self) -> SourceCapabilities:
+        return SourceCapabilities(
+            title_search=True,
+            keyword_search=True,
+            venue_year_search=False,
+            identifier_lookup=frozenset(self.IDENTIFIER_PREFIXES),
+            exhaustive_venue_coverage=False,
+            provides_abstracts=True,
+            provides_pdf_candidates=True,
+        )
+
+    def search(self, request: SearchRequest) -> SearchResult:
+        diagnostics: list[SearchDiagnostic] = []
+        metas: list[PaperMeta] = []
+        raw_count = 0
+        limit = request.limit or 25
+
+        for identifier in request.identifiers:
+            prefix = self.IDENTIFIER_PREFIXES.get(identifier.scheme)
+            if prefix is None:
+                diagnostics.append(
+                    SearchDiagnostic(
+                        code="identifier_unsupported",
+                        level="warning",
+                        message=f"Semantic Scholar cannot resolve identifier scheme: {identifier.scheme}",
+                        details={"scheme": identifier.scheme},
+                    )
+                )
+                continue
+            paper = self.client.get_paper(prefix + identifier.value)
+            raw_count += int(paper is not None)
+            if paper:
+                metas.append(_paper_meta_from_semantic_scholar(paper))
+
+        if request.scopes:
+            diagnostics.extend(
+                SearchDiagnostic(
+                    code="formal_venue_unsupported",
+                    level="warning",
+                    scope=scope,
+                    message="Semantic Scholar cannot guarantee complete formal conference/year coverage.",
+                )
+                for scope in request.scopes
+            )
+
+        query = request.title or " ".join(request.search_terms)
+        if query and not request.scopes:
+            rows = self.client.search_title(query, limit=limit)
+            raw_count += len(rows)
+            for paper in rows:
+                if request.title and _title_similarity(request.title, paper.title) < 0.82:
+                    continue
+                metas.append(_paper_meta_from_semantic_scholar(paper))
+        elif not request.identifiers and not request.scopes:
+            diagnostics.append(
+                SearchDiagnostic(
+                    code="query_required",
+                    level="warning",
+                    message="Semantic Scholar requires a title, query, keyword, or supported identifier.",
+                )
+            )
+
+        metas = _deduplicate_meta(metas)
+        truncated = len(metas) > limit
+        if truncated:
+            metas = metas[:limit]
+        exact_identifiers_only = bool(request.identifiers) and not (query or request.scopes)
+        return SearchResult(
+            source=self.name,
+            papers=tuple(metas),
+            coverage=SearchCoverage(
+                requested_scopes=tuple(request.scopes),
+                covered_scopes=(),
+                missing_scopes=tuple(request.scopes),
+                complete=exact_identifiers_only and not truncated,
+            ),
+            diagnostics=tuple(diagnostics),
+            raw_count=raw_count,
+            filtered_count=len(metas),
+            truncated=truncated,
+        )
+
+
+def _paper_meta_from_semantic_scholar(paper: Paper) -> PaperMeta:
+    pdf_urls: list[str] = []
+    if paper.pdf_url:
+        pdf_urls.append(paper.pdf_url)
+    if paper.arxiv_id:
+        pdf_urls.append(f"https://arxiv.org/pdf/{paper.arxiv_id}")
+    return PaperMeta.from_paper(
+        paper,
+        source_record_id=paper.s2_id or paper.paper_id,
+        pdf_urls=pdf_urls,
+    )
+
+
+def _deduplicate_meta(papers: Iterable[PaperMeta]) -> list[PaperMeta]:
+    result: list[PaperMeta] = []
+    seen: set[str] = set()
+    for paper in papers:
+        key = paper.s2_id or normalize_title(paper.title)
+        if key and key not in seen:
+            seen.add(key)
+            result.append(paper)
+    return result

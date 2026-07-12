@@ -36,6 +36,18 @@ READING_INDEX_FIELDS = [
 ]
 
 CATEGORY_ORDER = {
+    "SR-0-survey-eval": 0,
+    "SR-1-markov-mf": 1,
+    "SR-2-rnn-session": 2,
+    "SR-3-cnn": 3,
+    "SR-4-transformer-id": 4,
+    "SR-5-side-context-multimodal": 5,
+    "SR-6-graph-session": 6,
+    "SR-7-ssl-contrastive": 7,
+    "SR-8-retrieval-multi-interest": 8,
+    "SR-9-generative-diffusion-sid": 9,
+    "CTR-A-sequence-aware-ranking": 10,
+    "CTR-B-feature-sequence-unified-ranking": 11,
     "unified architecture": 0,
     "feature-sequence fusion": 1,
     "feature interaction": 2,
@@ -196,6 +208,36 @@ def _tags_for(paper: Paper, decision: ScreeningDecision) -> str:
     return "; ".join(tag for tag in tags if tag)
 
 
+def _research_goal(workspace: Workspace) -> str:
+    topic = str(workspace.metadata.get("topic") or "").strip()
+    if topic:
+        return topic
+    return "序列推荐分类、代表论文阅读与 CTR/ranking 边界梳理"
+
+
+def _information_goals(workspace: Workspace) -> list[str]:
+    goal = _research_goal(workspace).casefold()
+    if "sequential recommendation" in goal or "序列推荐" in goal:
+        return [
+            "1. 判断论文属于哪类序列推荐：Markov/MF、RNN/session、CNN、Transformer、side/context/multimodal、graph、SSL/contrastive、retrieval/multi-interest、generative/diffusion/SID，或 CTR/ranking adjacent。",
+            "2. 明确任务设定：next-item/top-K sequential recommendation、session-based recommendation、retrieval/matching、generative recommendation，还是 impression-level CTR/ranking。",
+            "3. 精确说明输入、输出、训练目标、负采样/候选集构造和评价指标。",
+            "4. 梳理模型如何表示用户历史序列：hidden state、attention、item graph、contrastive view、diffusion denoising、semantic ID、multi-interest embedding 等。",
+            "5. 判断它是否学习相似度 embedding / item distribution / semantic ID generation / calibrated CTR probability，避免混淆 SR 与 CTR。",
+            "6. 梳理数据集、baseline、指标和消融，判断实验是否支撑核心主张。",
+            "7. 提取对用户后续研究的价值：与 HyFormer-like CTR 统一建模、SID/语义 ID、多场景推荐、长序列建模的关系。",
+        ]
+    return [
+        "1. 判断它是 HyFormer 前置谱系、同波统一架构，还是 HyFormer 后续扩展。",
+        "2. 判断它是否同时处理 non-sequential feature interaction 和 behavior sequence modeling。",
+        "3. 精确说明特征交互发生在输入 token 化、早期 cross、Transformer 内部、late fusion、loss 侧还是 serving 侧。",
+        "4. 判断它是否只是 concat，还是有显式机制让非序列特征与序列特征交互。",
+        "5. 提取对多场景推荐、场景 token、SID/语义 ID、dense/sparse field 统一表达的启发。",
+        "6. 梳理数据集、baseline、指标和消融，判断实验是否支撑核心主张。",
+        "7. 给出复现价值、工程风险和综述价值。",
+    ]
+
+
 def _read_existing_index(index_path: Path) -> list[dict[str, str]]:
     if not index_path.exists():
         return []
@@ -217,11 +259,11 @@ def _agent_task_template(
             "你是论文阅读子 Agent。你将在干净上下文中工作，只负责阅读指定论文并输出结构化结果。",
             "",
             "Objective:",
-            "围绕“非序列特征 + 序列特征统一建模 / 多场景推荐”判断这篇论文的真实贡献、方法机制、实验强度和可借鉴价值。",
+            f"围绕“{_research_goal(workspace)}”判断这篇论文的真实贡献、方法机制、实验强度、分类位置和可借鉴价值。",
             "",
             "User profile:",
             "- 用户研究方向：推荐系统、多场景推荐、序列行为建模、特征交叉、语义 ID / SID。",
-            "- 用户当前任务：构建非序列特征交叉与序列特征统一建模的发展拼图，并寻找可用于自己研究的切入点。",
+            "- 用户当前任务：构建序列推荐分类谱系，并区分纯序列推荐、检索/生成式推荐与 CTR/ranking 中的行为序列建模。",
             "- 用户已有基础：具备工程实现能力，理解推荐系统、CTR、序列推荐和深度学习基础概念。",
             "- 用户可能薄弱的部分：复杂工业模型的数据流、特征交互位置、实验设计边界、贡献与工程 trick 的区别。",
             "- 用户阅读用途：判断是否值得精读、复现、引用、纳入综述或用于方法设计。",
@@ -242,13 +284,7 @@ def _agent_task_template(
             f"- Screening reason: {decision.reason}",
             "",
             "Information goals:",
-            "1. 判断它是 HyFormer 前置谱系、同波统一架构，还是 HyFormer 后续扩展。",
-            "2. 判断它是否同时处理 non-sequential feature interaction 和 behavior sequence modeling。",
-            "3. 精确说明特征交互发生在输入 token 化、早期 cross、Transformer 内部、late fusion、loss 侧还是 serving 侧。",
-            "4. 判断它是否只是 concat，还是有显式机制让非序列特征与序列特征交互。",
-            "5. 提取对多场景推荐、场景 token、SID/语义 ID、dense/sparse field 统一表达的启发。",
-            "6. 梳理数据集、baseline、指标和消融，判断实验是否支撑核心主张。",
-            "7. 给出复现价值、工程风险和综述价值。",
+            *_information_goals(workspace),
             "",
             "Do not use:",
             "- 不要使用主线程未提供的上下文。",
@@ -339,7 +375,7 @@ def _state_content(workspace: Workspace, rows: list[dict[str, Any]], blocked_cou
         "## Context Snapshot",
         "",
         f"- Workspace: `{workspace.path}`",
-        "- Research goal: 非序列特征交叉 + 序列特征统一建模 / 多场景推荐方法拼图",
+        f"- Research goal: {_research_goal(workspace)}",
         f"- Planned papers: {len(rows)}",
         f"- Blocked papers: {blocked_count}",
         "- Current paper: none",

@@ -4,8 +4,9 @@ import json
 import time
 import uuid
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlparse
 
 import requests
 
@@ -109,6 +110,16 @@ class ZoteroLocalClient:
         response.raise_for_status()
         return response.json()
 
+    def get_item(self, item_key: str) -> dict[str, Any]:
+        response = self.session.get(
+            f"{self.base_url}/api/users/0/items/{item_key}",
+            params={"format": "json"},
+            headers={"Zotero-API-Version": ZOTERO_API_VERSION},
+            timeout=self.timeout,
+        )
+        response.raise_for_status()
+        return response.json()
+
     def get_pdf_children(self, item_key: str) -> list[dict[str, Any]]:
         return [
             child
@@ -116,6 +127,24 @@ class ZoteroLocalClient:
             if child.get("data", {}).get("itemType") == "attachment"
             and child.get("data", {}).get("contentType") == "application/pdf"
         ]
+
+    def get_attachment_file_path(self, attachment_key: str) -> Path | None:
+        item = self.get_item(attachment_key)
+        enclosure = item.get("links", {}).get("enclosure", {})
+        href = str(enclosure.get("href") or "")
+        if href.startswith("file:///"):
+            parsed = urlparse(href)
+            path_value = unquote(parsed.path)
+            if path_value.startswith("/") and len(path_value) > 3 and path_value[2] == ":":
+                path_value = path_value[1:]
+            return Path(path_value)
+
+        filename = str(item.get("data", {}).get("filename") or "")
+        if filename:
+            candidate = Path.home() / "Zotero" / "storage" / attachment_key / filename
+            if candidate.exists():
+                return candidate
+        return None
 
     def save_items(self, items: list[dict[str, Any]], *, uri: str = "") -> str:
         session_id = f"popipaper-{uuid.uuid4()}"
@@ -264,6 +293,7 @@ def sync_workspace_to_zotero(
                 if attach_pdf and pdf_url and reimport_missing_pdf:
                     imported = _save_item_with_optional_pdf(
                         client,
+                        workspace,
                         paper,
                         decision,
                         attach_pdf=True,
@@ -280,6 +310,7 @@ def sync_workspace_to_zotero(
 
             imported = _save_item_with_optional_pdf(
                 client,
+                workspace,
                 paper,
                 decision,
                 attach_pdf=attach_pdf,
@@ -311,6 +342,7 @@ def sync_workspace_to_zotero(
 
 def _save_item_with_optional_pdf(
     client: ZoteroLocalClient,
+    workspace: Workspace,
     paper: Paper,
     decision: ScreeningDecision,
     *,
@@ -318,7 +350,7 @@ def _save_item_with_optional_pdf(
     pdf_url: str,
 ) -> dict[str, Any]:
     connector_item_id = f"item-{uuid.uuid4()}"
-    item = build_zotero_item(paper, decision, connector_item_id=connector_item_id)
+    item = build_zotero_item(workspace, paper, decision, connector_item_id=connector_item_id)
     session_id = client.save_items([item], uri=paper.url)
     result: dict[str, Any] = {
         "session_id": session_id,
@@ -350,6 +382,7 @@ def resolve_pdf_url(paper: Paper) -> str:
 
 
 def build_zotero_item(
+    workspace: Workspace,
     paper: Paper,
     decision: ScreeningDecision,
     *,
@@ -373,7 +406,7 @@ def build_zotero_item(
         "DOI": paper.doi,
         "abstractNote": paper.abstract,
         "tags": [
-            {"tag": "popipaper:hyformer-unified-modeling", "type": 1},
+            {"tag": f"popipaper:{workspace.name}", "type": 1},
             {"tag": f"popipaper-score:{decision.score}", "type": 1},
             {"tag": decision.category, "type": 1},
         ],

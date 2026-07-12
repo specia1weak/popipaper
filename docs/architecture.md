@@ -78,21 +78,27 @@ D:\pyprojects\popipaper\
       candidates/
         citation_candidates.csv
         screened_papers.csv
-  zotero/
-    hyformer_unified_modeling.ris
-    hyformer_unified_modeling.bib
-    hyformer_unified_modeling.csv
-    zotero_sync_results.json
-  reports/
-    hyformer_unified_modeling_report.md
-  reading/
-    index.csv
-    state.md
-    agent_tasks/
-    notes/
-      single/
-      summaries/
-    synthesis/
+      zotero/
+        hyformer_unified_modeling.ris
+        hyformer_unified_modeling.bib
+        hyformer_unified_modeling.csv
+        zotero_sync_results.json
+      papers/
+        pdfs/
+        paper_files.csv
+        missing_pdfs.csv
+        pdf_copy_summary.json
+        pdf_copy_errors.json
+      reports/
+        hyformer_unified_modeling_report.md
+      reading/
+        index.csv
+        state.md
+        agent_tasks/
+        notes/
+          single/
+          summaries/
+        synthesis/
 ```
 
 ## CLI 表面
@@ -190,6 +196,28 @@ uv run popipaper zotero sync hyformer-unified-modeling
 - `export` 永远可用，生成 RIS/BibTeX/CSV。
 - `sync` 尝试使用 Zotero Local API / Connector。
 - Zotero 不可用时不阻断 workflow，只写入 `zotero_sync_results.json`，并提示用户导入 RIS/BibTeX。
+
+### Papers
+
+```powershell
+uv run popipaper papers materialize hyformer-unified-modeling --min-score 4
+```
+
+职责：
+
+- 将筛选分数达到阈值的论文 PDF 物化到 workspace 本地目录。
+- 优先复制 Zotero 已验证的 PDF 附件，覆盖 `pdf_url` 为空但 Zotero 中已有文件的情况。
+- 如果 Zotero 不可用或条目没有 PDF，则回退到 `paper.pdf_url`、arXiv ID 或 arXiv DOI 推导出的 PDF URL。
+- 输出 `papers/pdfs/`、`papers/paper_files.csv`、`papers/missing_pdfs.csv`、`papers/pdf_copy_summary.json` 和 `papers/pdf_copy_errors.json`。
+
+常用选项：
+
+- `--min-score 4`：只处理高相关论文。
+- `--limit N`：只物化排序后的前 N 篇。
+- `--output-dir <path>`：自定义 PDF 输出目录；相对路径按 workspace 解析。
+- `--no-zotero`：跳过 Zotero 附件查找，只按 PDF URL 下载。
+- `--no-download`：只复制 Zotero 附件，不做网络下载。
+- `--force`：覆盖已存在的本地 PDF。
 
 ### Report
 

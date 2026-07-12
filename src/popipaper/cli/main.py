@@ -10,6 +10,7 @@ from popipaper.core.config import PROJECT_ROOT, WORKSPACE_ROOT, Settings, enviro
 from popipaper.core.jsonio import to_jsonable
 from popipaper.core.workspace import Workspace
 from popipaper.literature.citation_graph import expand_forward_citations, resolve_seed
+from popipaper.literature.pdf_materialize import materialize_workspace_pdfs
 from popipaper.literature.puzzle import run_hyformer_puzzle
 from popipaper.literature.reading_plan import create_reading_plan, reading_status
 from popipaper.literature.report import generate_hyformer_report
@@ -64,6 +65,32 @@ def build_parser() -> argparse.ArgumentParser:
     papercopilot_import.add_argument("--include-rejected", action="store_true", help="Do not filter reject/withdraw statuses.")
     papercopilot_import.add_argument("--exclude-empty-status", action="store_true", help="Treat empty status as not accepted.")
     papercopilot_import.add_argument("--limit", type=int)
+
+    papers_parser = subparsers.add_parser("papers", help="Workspace-local paper file commands.")
+    papers_sub = papers_parser.add_subparsers(dest="papers_command", required=True)
+    papers_materialize = papers_sub.add_parser(
+        "materialize",
+        help="Copy/download selected paper PDFs into workspace/papers/pdfs.",
+    )
+    papers_materialize.add_argument("workspace")
+    papers_materialize.add_argument("--min-score", type=int, default=4)
+    papers_materialize.add_argument("--limit", type=int)
+    papers_materialize.add_argument(
+        "--output-dir",
+        type=Path,
+        help="PDF output directory. Relative paths are resolved under the workspace.",
+    )
+    papers_materialize.add_argument("--force", action="store_true", help="Overwrite existing local PDFs.")
+    papers_materialize.add_argument(
+        "--no-zotero",
+        action="store_true",
+        help="Skip Zotero attachment lookup and only use paper PDF URLs.",
+    )
+    papers_materialize.add_argument(
+        "--no-download",
+        action="store_true",
+        help="Do not download from PDF URLs; only copy existing Zotero attachments.",
+    )
 
     zotero_parser = subparsers.add_parser("zotero", help="Zotero export and local sync commands.")
     zotero_sub = zotero_parser.add_subparsers(dest="zotero_command", required=True)
@@ -211,6 +238,21 @@ def main(argv: list[str] | None = None) -> int:
                 force=args.force,
                 attach_pdf=not args.no_pdf,
                 reimport_missing_pdf=args.reimport_missing_pdf,
+            )
+            _print_json(result)
+            return 0
+
+    if args.command == "papers":
+        workspace = Workspace.create(args.workspace)
+        if args.papers_command == "materialize":
+            result = materialize_workspace_pdfs(
+                workspace,
+                min_score=args.min_score,
+                limit=args.limit,
+                output_dir=args.output_dir,
+                use_zotero=not args.no_zotero,
+                download=not args.no_download,
+                force=args.force,
             )
             _print_json(result)
             return 0

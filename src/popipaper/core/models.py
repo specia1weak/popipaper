@@ -141,7 +141,7 @@ class Paper:
             authors=authors,
             year=str(data.get("publication_year") or ""),
             venue=str(source.get("display_name") or ""),
-            abstract="",
+            abstract=_openalex_abstract(data.get("abstract_inverted_index")),
             url=str(data.get("doi") or external.get("openalex") or openalex_id or ""),
             pdf_url=str(best_oa.get("pdf_url") or ""),
             doi=doi,
@@ -243,3 +243,18 @@ def _int_or_none(value: Any) -> int | None:
         return int(value)
     except (TypeError, ValueError):
         return None
+
+
+def _openalex_abstract(value: Any) -> str:
+    if not isinstance(value, dict):
+        return ""
+    positioned: list[tuple[int, str]] = []
+    for word, positions in value.items():
+        if not isinstance(positions, list):
+            continue
+        for position in positions:
+            try:
+                positioned.append((int(position), str(word)))
+            except (TypeError, ValueError):
+                continue
+    return " ".join(word for _, word in sorted(positioned))
